@@ -17,14 +17,20 @@ public final class ThemePicker {
         Editor(final Context c){super(c);context=c;skin=CarUi.skin(c);draft=Appearance.load(c);requestWindowFeature(Window.FEATURE_NO_TITLE);
             LinearLayout panel=column();panel.setTag(CarUi.OWN);panel.setPadding(d(22),d(18),d(22),d(18));
             LinearLayout heading=row();heading.addView(text("主题中心",26,true),new LinearLayout.LayoutParams(0,-2,1));heading.addView(button("壁纸中心",new View.OnClickListener(){@Override public void onClick(View v){dismiss();Wallpapers.show(context);}}));panel.addView(heading);
-            ScrollView scroll=new ScrollView(c);scroll.setFillViewport(false);controls=column();controls.setPadding(0,d(8),0,d(8));scroll.addView(controls,new ScrollView.LayoutParams(-1,-2));panel.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+            controls = column();
+            controls.setPadding(d(4), d(8), d(4), d(8));
+            LinearLayout.LayoutParams scroller = new LinearLayout.LayoutParams(-1, 0, 1);
+            scroller.topMargin = d(6);
+            panel.addView(CarUi.editorScroll(c, controls), scroller);
             section("GD 毛玻璃");
             WrapLayout glassChoices = new WrapLayout(context);
             for (GlassMaterial.Theme theme : GlassMaterial.Theme.values()) {
                 glassChoices.addView(themeCard(theme.id, theme.title, theme.detail, true));
             }
             controls.addView(glassChoices, new LinearLayout.LayoutParams(-1, -2));
-            section("全局透明度");value=text("",17,false);controls.addView(value);opacity=new SeekBar(c);opacity.setMax(100);opacity.setProgress(draft.transparency);opacity.setContentDescription("全局透明度");tint(opacity);controls.addView(opacity,new LinearLayout.LayoutParams(-1,d(52)));
+            section("全局透明度");value=text("",17,false);controls.addView(value);
+            opacity = CarUi.editorSlider(c, skin, "全局透明度", draft.transparency);
+            controls.addView(opacity, new LinearLayout.LayoutParams(-1, d(52)));
             TextView help=text("只调整界面面板，文字、图标与壁纸保持原样",15,false);help.setTextColor(skin.muted);controls.addView(help);
             section("边框包边");choices(Appearance.STYLES,draft.style,2,new Choice(){public void choose(int i){draft.style=i;rebuildBorderChoices();}});
             borderChoices=(LinearLayout)controls.getChildAt(controls.getChildCount()-1);
@@ -89,8 +95,25 @@ public final class ThemePicker {
         }
         TextView button(String s,View.OnClickListener action){TextView t=text(s,17,true);t.setGravity(Gravity.CENTER);t.setPadding(d(12),d(12),d(12),d(12));t.setMinimumHeight(d(52));t.setFocusable(true);t.setClickable(true);t.setBackground(CarUi.buttonBackground(context,skin.soft,skin.surface,skin.ink,18));t.setOnClickListener(action);return t;}
         void section(String title){TextView t=text(title,21,true);t.setPadding(0,d(20),0,d(10));controls.addView(t);}
-        void tint(SeekBar bar){if(android.os.Build.VERSION.SDK_INT>=21){bar.setProgressTintList(android.content.res.ColorStateList.valueOf(skin.accent));bar.setThumbTintList(android.content.res.ColorStateList.valueOf(skin.accent));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(skin.outline));}}
-        LinearLayout options(String[] names,int selected,int columns,final Choice choice){LinearLayout group=column();for(int start=0;start<names.length;start+=columns){LinearLayout row=row();for(int i=start;i<Math.min(start+columns,names.length);i++){final int index=i;TextView b=button(names[i]+(i==selected?" ✓":""),new View.OnClickListener(){@Override public void onClick(View v){choice.choose(index);}});if(i==selected){b.setTextColor(skin.onAccent);b.setBackground(CarUi.buttonBackground(context,skin.accent,skin.pressedAccent,skin.onAccent,18));}LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.rightMargin=d(6);p.bottomMargin=d(6);row.addView(b,p);}group.addView(row);}return group;}
+        LinearLayout options(String[] names,int selected,int columns,final Choice choice){
+            LinearLayout group=column();
+            for(int start=0;start<names.length;start+=columns){
+                LinearLayout row=row();
+                int end=Math.min(start+columns,names.length);
+                for(int i=start;i<end;i++){
+                    final int index=i;
+                    TextView b=button(names[i]+(i==selected?" ✓":""),view -> choice.choose(index));
+                    if(i==selected){b.setTextColor(skin.onAccent);b.setBackground(CarUi.buttonBackground(context,skin.accent,skin.pressedAccent,skin.onAccent,18));}
+                    LinearLayout.LayoutParams position=new LinearLayout.LayoutParams(0,-2,1);
+                    if(i+1<end)position.setMarginEnd(d(8));
+                    row.addView(b,position);
+                }
+                LinearLayout.LayoutParams rowPosition=new LinearLayout.LayoutParams(-1,-2);
+                rowPosition.bottomMargin=d(8);
+                group.addView(row,rowPosition);
+            }
+            return group;
+        }
         void choices(String[] names,int selected,int columns,Choice choice){controls.addView(options(names,selected,columns,choice));}
         void rebuildBorderChoices(){replace(borderChoices,options(Appearance.STYLES,draft.style,2,new Choice(){public void choose(int i){draft.style=i;rebuildBorderChoices();}}),true);updatePreview();}
         void rebuildColorChoices(){replace(colorChoices,options(Appearance.NAMES,draft.color,3,new Choice(){public void choose(int i){draft.color=i;rebuildColorChoices();}}),false);updatePreview();}

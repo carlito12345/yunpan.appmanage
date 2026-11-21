@@ -9,6 +9,8 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.*;
 import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.shadows.ShadowWindowManagerGlobal;
+import org.robolectric.util.ReflectionHelpers;
 import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class)
@@ -36,5 +38,163 @@ public class AppearanceTest {
   Appearance.Config c=new Appearance.Config();c.style=3;Appearance.Edge edge=(Appearance.Edge)Appearance.background(f.context,0,18,c);edge.setBounds(0,0,300,180);Bitmap a=Bitmap.createBitmap(300,180,Bitmap.Config.ARGB_8888),b=Bitmap.createBitmap(300,180,Bitmap.Config.ARGB_8888);edge.drawEdge(new Canvas(a),0);edge.drawEdge(new Canvas(b),.25f);assertFalse(a.sameAs(b));a.recycle();b.recycle();
   final int[] callbacks={0,0};edge.setCallback(new Drawable.Callback(){@Override public void invalidateDrawable(Drawable d){}@Override public void scheduleDrawable(Drawable d,Runnable r,long when){callbacks[0]++;}@Override public void unscheduleDrawable(Drawable d,Runnable r){callbacks[1]++;}});Bitmap frame=render(edge);frame.recycle();assertTrue(callbacks[0]>0);edge.setVisible(false,false);int scheduled=callbacks[0];frame=render(edge);frame.recycle();assertEquals(scheduled,callbacks[0]);assertTrue(callbacks[1]>0);
   java.lang.reflect.Method scale=android.animation.ValueAnimator.class.getDeclaredMethod("setDurationScale",float.class);scale.setAccessible(true);try{scale.invoke(null,0f);assertFalse(edge.animated());}finally{scale.invoke(null,1f);}edge.setCallback(null);
+ }
+
+ @Test public void glowingBorderHasRoomOnACompactControl() {
+  Appearance.Config config = new Appearance.Config();
+  config.style = 3;
+  Appearance.Edge edge = (Appearance.Edge) Appearance.background(f.context, Color.TRANSPARENT, 14, config);
+  Bitmap bitmap = Bitmap.createBitmap(150, 42, Bitmap.Config.ARGB_8888);
+  edge.setBounds(0, 0, bitmap.getWidth(), bitmap.getHeight());
+  edge.drawEdge(new Canvas(bitmap), .15f);
+  assertTrue(edge.rimLength > 0f);
+  assertEquals(Color.TRANSPARENT, bitmap.getPixel(75, 0));
+  assertEquals(Color.TRANSPARENT, bitmap.getPixel(75, 41));
+  assertEquals(Color.TRANSPARENT, bitmap.getPixel(0, 21));
+  assertEquals(Color.TRANSPARENT, bitmap.getPixel(149, 21));
+  assertTrue(Color.alpha(bitmap.getPixel(75, Math.round(edge.line * 1.5f + 1f))) > 100);
+  bitmap.eraseColor(Color.TRANSPARENT);
+  edge.setBounds(0, 0, 8, 8);
+  edge.drawEdge(new Canvas(bitmap), .5f);
+  assertEquals(0f, edge.rimLength, 0f);
+  assertEquals(Color.TRANSPARENT, bitmap.getPixel(2, 2));
+  bitmap.recycle();
+ }
+
+ @Test public void pickerSlidersShowFocusAndAdjustWithDirectionKeysInBothOrientations() throws Exception {
+  ReflectionHelpers.callStaticMethod(ShadowWindowManagerGlobal.class, "setInTouchMode",
+          ReflectionHelpers.ClassParameter.from(boolean.class, false));
+  CarUi.chooseTheme(f.context, "gd-prism", true);
+  Appearance.Config appearance = new Appearance.Config();
+  appearance.transparency = 40;
+  appearance.style = 3;
+  Appearance.save(f.context, appearance);
+  Wallpapers.Config wallpaper = new Wallpapers.Config();
+  wallpaper.mode = "particles";
+  wallpaper.speed = 35;
+  wallpaper.still = true;
+  Wallpapers.save(f.context, wallpaper);
+  for (int[] size : new int[][]{{1152, 2560}, {1920, 1080}}) {
+   f.fixture.layout(f.activity.getWindow().getDecorView(), size[0], size[1]);
+   ThemePicker.show(f.activity);
+   Dialog theme = ShadowDialog.getLatestDialog();
+   View decor = layoutPicker(theme);
+   checkSliderFocus(theme, seek(decor));
+   assertNotNull(helper.text(decor, "面板透明度：45%"));
+   if (size[0] > size[1]) f.capture(decor, decor.getWidth(), decor.getHeight(), "theme-slider-remote-focus.png");
+   theme.dismiss();
+
+   WallpaperPicker.show(f.activity);
+   Dialog picker = ShadowDialog.getLatestDialog();
+   decor = layoutPicker(picker);
+   SeekBar speed = seek(decor);
+   assertEquals("运动速度", speed.getContentDescription());
+   checkSliderFocus(picker, speed);
+   assertNotNull(helper.text(decor, "运动速度 · 40"));
+   View density = speed.focusSearch(View.FOCUS_DOWN);
+   assertTrue(density instanceof SeekBar);
+   assertEquals("粒子密度", density.getContentDescription());
+   checkSliderFocus(picker, (SeekBar) density);
+   if (size[0] < size[1]) f.capture(decor, decor.getWidth(), decor.getHeight(), "wallpaper-slider-remote-focus.png");
+   picker.dismiss();
+  }
+ }
+
+ @Test public void choiceRowsKeepTheWholeTopBorderInsideTheRow() throws Exception {
+  CarUi.chooseTheme(f.context, "gd-glow", true);
+  Appearance.Config appearance = new Appearance.Config();
+  appearance.transparency = 36;
+  appearance.style = 3;
+  Appearance.save(f.context, appearance);
+  Wallpapers.Config wallpaper = new Wallpapers.Config();
+  wallpaper.mode = "particles";
+  wallpaper.still = true;
+  Wallpapers.save(f.context, wallpaper);
+  for (int[] size : new int[][]{{1152, 1536}, {1920, 1080}}) {
+   f.fixture.layout(f.activity.getWindow().getDecorView(), size[0], size[1]);
+   ThemePicker.show(f.activity);
+   Dialog theme = ShadowDialog.getLatestDialog();
+   try {
+    View decor = layoutPicker(theme);
+    assertUnclippedChoiceRow(helper.text(decor, "主题默认"));
+    assertUnclippedChoiceRow(helper.text(decor, "暖金"));
+   } finally {
+    theme.dismiss();
+   }
+   WallpaperPicker.show(f.activity);
+   Dialog picker = ShadowDialog.getLatestDialog();
+   try {
+    View decor = layoutPicker(picker);
+    assertUnclippedChoiceRow(helper.text(decor, "静态"));
+    assertUnclippedChoiceRow(helper.text(decor, "连线星网"));
+    assertUnclippedChoiceRow(helper.text(decor, "青碧"));
+   } finally {
+    picker.dismiss();
+   }
+  }
+ }
+
+ private static void assertUnclippedChoiceRow(View choice) {
+  assertNotNull(choice);
+  LinearLayout row = (LinearLayout) choice.getParent();
+  for (int i = 0; i < row.getChildCount(); i++) {
+   TextView button = (TextView) row.getChildAt(i);
+   assertTrue(button.getText() + " top inside row (was " + button.getTop() + ")", button.getTop() >= 0);
+   assertTrue(button.getText() + " bottom inside row", button.getBottom() <= row.getHeight());
+  }
+  Bitmap frame = Bitmap.createBitmap(row.getWidth(), row.getHeight(), Bitmap.Config.ARGB_8888);
+  row.draw(new Canvas(frame));
+  int x = choice.getLeft() + choice.getWidth() / 2;
+  int inset = Math.round(CarUi.dp(choice.getContext(), 2) * 1.5f + 1f);
+  assertTrue("Top rim visible", Color.alpha(frame.getPixel(x, choice.getTop() + inset)) > 180);
+  assertTrue("Bottom rim visible", Color.alpha(frame.getPixel(x, choice.getBottom() - inset - 1)) > 180);
+  frame.recycle();
+ }
+
+ private View layoutPicker(Dialog dialog) {
+  View decor = dialog.getWindow().getDecorView();
+  WindowManager.LayoutParams size = dialog.getWindow().getAttributes();
+  f.fixture.layout(decor, size.width, size.height);
+  return decor;
+ }
+
+ private void checkSliderFocus(Dialog dialog, SeekBar slider) {
+  assertNotNull(slider);
+  View decor = dialog.getWindow().getDecorView();
+  assertTrue(helper.text(decor, "取消").requestFocus());
+  Drawable thumb = slider.getThumb();
+  int size = thumb.getIntrinsicWidth();
+  assertEquals(CarUi.dp(slider.getContext(), 28), size);
+  assertEquals(Color.TRANSPARENT, thumbPixel(thumb, 3, size / 2));
+  ScrollView scroll = (ScrollView) slider.getParent().getParent();
+  scroll.setSmoothScrollingEnabled(false);
+  assertTrue(slider.requestFocus());
+  layoutPicker(dialog);
+  assertSame(slider, decor.findFocus());
+  assertEquals(size, thumb.getIntrinsicWidth());
+  assertEquals(CarUi.skin(slider.getContext()).ink, thumbPixel(thumb, size / 2, size / 2));
+  assertTrue(Color.alpha(thumbPixel(thumb, 3, size / 2)) > 200);
+  assertTrue(slider.getBackground().getCurrent() instanceof android.graphics.drawable.GradientDrawable);
+  int[] position = new int[2], viewport = new int[2];
+  slider.getLocationInWindow(position);
+  scroll.getLocationInWindow(viewport);
+  assertTrue(position[1] >= viewport[1]);
+  assertTrue(position[1] + slider.getHeight() <= viewport[1] + scroll.getHeight());
+  int previous = slider.getProgress();
+  assertTrue(dialog.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT)));
+  dialog.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_RIGHT));
+  assertEquals(previous + slider.getKeyProgressIncrement(), slider.getProgress());
+  assertSame(slider, decor.findFocus());
+ }
+
+ private static int thumbPixel(Drawable thumb, int x, int y) {
+  Rect bounds = thumb.copyBounds();
+  Bitmap bitmap = Bitmap.createBitmap(thumb.getIntrinsicWidth(), thumb.getIntrinsicHeight(), Bitmap.Config.ARGB_8888);
+  thumb.setBounds(0, 0, bitmap.getWidth(), bitmap.getHeight());
+  thumb.draw(new Canvas(bitmap));
+  int color = bitmap.getPixel(x, y);
+  bitmap.recycle();
+  thumb.setBounds(bounds);
+  return color;
  }
 }

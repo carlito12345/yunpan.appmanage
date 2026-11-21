@@ -23,7 +23,10 @@ final class WallpaperPicker {
             LinearLayout panel=col();panel.setTag(CarUi.OWN);panel.setPadding(d(22),d(18),d(22),d(18));
             LinearLayout heading=row();heading.addView(text("壁纸中心",26,true),new LinearLayout.LayoutParams(0,-2,1));heading.addView(button("关闭",new View.OnClickListener(){@Override public void onClick(View v){dismiss();}}));panel.addView(heading,new LinearLayout.LayoutParams(-1,-2));
             status=text("预览不会改变当前壁纸，点击应用后保存",15,false);status.setTextColor(skin.muted);status.setPadding(0,d(8),0,d(12));panel.addView(status);
-            preview=new WallpaperView(a,true);preview.setContentDescription("动态壁纸实时预览");controls=col();controls.setPadding(d(10),0,d(6),0);ScrollView scroll=new ScrollView(a);scroll.setFillViewport(false);scroll.addView(controls,new ScrollView.LayoutParams(-1,-2));
+            preview=new WallpaperView(a,true);preview.setContentDescription("动态壁纸实时预览");
+            controls = col();
+            controls.setPadding(d(4), d(8), d(4), d(8));
+            ScrollView scroll = CarUi.editorScroll(a, controls);
             Work work=new Work(a,preview,scroll);panel.addView(work,new LinearLayout.LayoutParams(-1,0,1));
             LinearLayout footer=row();footer.setPadding(0,d(14),0,0);footer.addView(button("取消",new View.OnClickListener(){@Override public void onClick(View v){dismiss();}}),new LinearLayout.LayoutParams(0,-2,1));TextView apply=button("应用壁纸",new View.OnClickListener(){@Override public void onClick(View v){if(draft.mode.equals("video")&&draft.uri.isEmpty()){CarUi.message(activity,"请先选择一个本地视频");return;}if(draft.mode.equals("static")&&draft.staticImage>=2&&!preview.staticAvailable()){CarUi.message(activity,"图片不可读取，请重新选择静态壁纸");return;}if(!unusedGrant.equals(draft.uri))Wallpapers.releaseGrant(activity,unusedGrant);Wallpapers.save(activity,draft);applied=true;dismiss();}});apply.setTextColor(skin.onAccent);apply.setBackground(CarUi.buttonBackground(a,skin.accent,skin.pressedAccent,skin.onAccent,22));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.leftMargin=d(12);footer.addView(apply,p);panel.addView(footer);setContentView(panel);populate();
         }
@@ -31,8 +34,25 @@ final class WallpaperPicker {
         TextView text(String value,int size,boolean bold){return CarUi.text(activity,value,size,skin.ink,bold);}
         TextView button(String title,View.OnClickListener click){TextView t=text(title,17,true);t.setGravity(Gravity.CENTER);t.setPadding(d(12),d(12),d(12),d(12));t.setMinimumHeight(d(52));t.setFocusable(true);t.setClickable(true);t.setBackground(CarUi.buttonBackground(activity,skin.soft,skin.surface,skin.ink,18));t.setOnClickListener(click);return t;}
         void section(String name){TextView t=text(name,19,true);t.setPadding(0,d(18),0,d(10));controls.addView(t);}
-        void choices(String[] labels,int selected,final Choice callback){for(int start=0;start<labels.length;start+=(labels.length==4?2:3)){LinearLayout row=row();for(int i=start;i<Math.min(start+(labels.length==4?2:3),labels.length);i++){final int index=i;TextView t=button(labels[i]+(i==selected?" ✓":""),new View.OnClickListener(){@Override public void onClick(View v){callback.choose(index);populate();}});if(i==selected){t.setTextColor(skin.onAccent);t.setBackground(CarUi.buttonBackground(activity,skin.accent,skin.pressedAccent,skin.onAccent,18));}LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.rightMargin=d(6);p.bottomMargin=d(6);row.addView(t,p);}controls.addView(row,new LinearLayout.LayoutParams(-1,-2));}}
-        void slider(final String label,int value,final Choice callback){final TextView t=text(label+" · "+value,16,false);controls.addView(t);SeekBar seek=new SeekBar(activity);seek.setMax(100);seek.setProgress(value);seek.setContentDescription(label);if(android.os.Build.VERSION.SDK_INT>=21){seek.setProgressTintList(android.content.res.ColorStateList.valueOf(skin.accent));seek.setThumbTintList(android.content.res.ColorStateList.valueOf(skin.accent));seek.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(skin.outline));}controls.addView(seek,new LinearLayout.LayoutParams(-1,d(52)));seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){@Override public void onProgressChanged(SeekBar s,int value,boolean user){if(user){callback.choose(value);t.setText(label+" · "+value);preview.configure(draft);}}@Override public void onStartTrackingTouch(SeekBar s){}@Override public void onStopTrackingTouch(SeekBar s){}});}
+        void choices(String[] labels,int selected,final Choice callback){
+            int columns=labels.length==4?2:3;
+            for(int start=0;start<labels.length;start+=columns){
+                LinearLayout row=row();
+                int end=Math.min(start+columns,labels.length);
+                for(int i=start;i<end;i++){
+                    final int index=i;
+                    TextView t=button(labels[i]+(i==selected?" ✓":""),view -> {callback.choose(index);populate();});
+                    if(i==selected){t.setTextColor(skin.onAccent);t.setBackground(CarUi.buttonBackground(activity,skin.accent,skin.pressedAccent,skin.onAccent,18));}
+                    LinearLayout.LayoutParams position=new LinearLayout.LayoutParams(0,-2,1);
+                    if(i+1<end)position.setMarginEnd(d(8));
+                    row.addView(t,position);
+                }
+                LinearLayout.LayoutParams rowPosition=new LinearLayout.LayoutParams(-1,-2);
+                rowPosition.bottomMargin=d(8);
+                controls.addView(row,rowPosition);
+            }
+        }
+        void slider(final String label,int value,final Choice callback){final TextView t=text(label+" · "+value,16,false);controls.addView(t);SeekBar seek=CarUi.editorSlider(activity,skin,label,value);controls.addView(seek,new LinearLayout.LayoutParams(-1,d(52)));seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){@Override public void onProgressChanged(SeekBar s,int value,boolean user){if(user){callback.choose(value);t.setText(label+" · "+value);preview.configure(draft);}}@Override public void onStartTrackingTouch(SeekBar s){}@Override public void onStopTrackingTouch(SeekBar s){}});}
         void populate(){controls.removeAllViews();section("壁纸来源");choices(new String[]{"关闭","静态","粒子","视频"},draft.mode.equals("off")?0:draft.mode.equals("static")?1:draft.mode.equals("particles")?2:3,new Choice(){public void choose(int i){if(i==3&&draft.uri.isEmpty()){pickVideo();return;}draft.mode=i==0?"off":i==1?"static":i==2?"particles":"video";}});
             if(draft.mode.equals("static")){section("静态壁纸");controls.addView(button("选择静态壁纸 · 按屏幕裁切",new View.OnClickListener(){@Override public void onClick(View v){handingOff=true;dismiss();Wallpapers.chooseImage(activity,draft,unusedGrant);}}),new LinearLayout.LayoutParams(-1,-2));controls.addView(button("恢复默认星月",new View.OnClickListener(){@Override public void onClick(View v){Wallpapers.discardImage(activity,draft.imageUri);draft.imageUri="";draft.staticImage=0;populate();}}),new LinearLayout.LayoutParams(-1,-2));controls.addView(button("使用纯色背景",new View.OnClickListener(){@Override public void onClick(View v){Wallpapers.discardImage(activity,draft.imageUri);draft.imageUri="";draft.staticImage=1;populate();}}),new LinearLayout.LayoutParams(-1,-2));if(Wallpapers.legacyImage(activity)!=null)controls.addView(button("使用原有自定义背景",new View.OnClickListener(){@Override public void onClick(View v){draft.staticImage=2;populate();}}),new LinearLayout.LayoutParams(-1,-2));if(!draft.imageUri.isEmpty())controls.addView(button("移除所选图片",new View.OnClickListener(){@Override public void onClick(View v){Wallpapers.discardImage(activity,draft.imageUri);draft.imageUri="";draft.staticImage=0;populate();}}),new LinearLayout.LayoutParams(-1,-2));}
             if(draft.mode.equals("particles")){section("粒子样式");choices(Wallpapers.STYLES,draft.style,new Choice(){public void choose(int i){draft.style=i;}});section("粒子颜色");choices(Wallpapers.COLOR_NAMES,draft.color,new Choice(){public void choose(int i){draft.color=i;}});}
@@ -48,6 +68,22 @@ final class WallpaperPicker {
     private interface Choice{void choose(int i);}
     private static final class Work extends LinearLayout {
         final View preview,controls;Work(Activity a,View preview,View controls){super(a);this.preview=preview;this.controls=controls;addView(preview);addView(controls);}
-        @Override protected void onMeasure(int w,int h){boolean wide=MeasureSpec.getSize(w)>=CarUi.dp(getContext(),720);setOrientation(wide?HORIZONTAL:VERTICAL);preview.setLayoutParams(wide?new LinearLayout.LayoutParams(0,-1,.42f):new LinearLayout.LayoutParams(-1,CarUi.dp(getContext(),180)));controls.setLayoutParams(wide?new LinearLayout.LayoutParams(0,-1,.58f):new LinearLayout.LayoutParams(-1,0,1));super.onMeasure(w,h);}
+        @Override protected void onMeasure(int w, int h) {
+            boolean wide = MeasureSpec.getSize(w) >= CarUi.dp(getContext(), 720);
+            int gap = CarUi.dp(getContext(), 12);
+            setOrientation(wide ? HORIZONTAL : VERTICAL);
+            int previewHeight = CarUi.dp(getContext(), 180);
+            if (MeasureSpec.getMode(h) != MeasureSpec.UNSPECIFIED) {
+                previewHeight = Math.min(previewHeight, Math.round(MeasureSpec.getSize(h) * .35f));
+            }
+            preview.setLayoutParams(wide ? new LinearLayout.LayoutParams(0, -1, .42f)
+                    : new LinearLayout.LayoutParams(-1, previewHeight));
+            LinearLayout.LayoutParams form = wide ? new LinearLayout.LayoutParams(0, -1, .58f)
+                    : new LinearLayout.LayoutParams(-1, 0, 1);
+            if (wide) form.setMarginStart(gap);
+            else form.topMargin = gap;
+            controls.setLayoutParams(form);
+            super.onMeasure(w, h);
+        }
     }
 }

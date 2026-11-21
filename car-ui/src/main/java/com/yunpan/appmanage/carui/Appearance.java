@@ -23,7 +23,7 @@ final class Appearance {
     static GradientDrawable background(Context c,int color,float radius,Config config,boolean rim){return new Edge(c,color,radius,config,rim);}
     static final class Edge extends GradientDrawable {
         final Config config;final Paint paint=new Paint(3);final Path path=new Path();final PathMeasure measure=new PathMeasure();final Matrix matrix=new Matrix();final float[] point=new float[2];
-        final float radius,line;final boolean olderAnimationsAllowed;Shader shader;int ownAlpha=255;
+        final float radius,line;final boolean olderAnimationsAllowed;Shader shader;float rimLength;int ownAlpha=255;
         final GlassMaterial.Panel glass;
         final boolean rim;
         // Constant-speed decoration; it never changes layout or moves readable content.
@@ -41,7 +41,27 @@ final class Appearance {
             setColor(Appearance.color(color, config));
             setCornerRadius(this.radius);
         }
-        @Override protected void onBoundsChange(Rect b){super.onBoundsChange(b);if(glass!=null)glass.bounds(b);RectF r=new RectF(b);r.inset(line*1.5f,line*1.5f);path.reset();path.addRoundRect(r,Math.max(0,radius-line),Math.max(0,radius-line),Path.Direction.CW);measure.setPath(path,true);int i=config.color;shader=new SweepGradient(b.exactCenterX(),b.exactCenterY(),new int[]{COLORS[i],COLORS[(i+1)%6],COLORS[(i+3)%6],COLORS[i]},null);}
+        @Override protected void onBoundsChange(Rect bounds) {
+            super.onBoundsChange(bounds);
+            if (glass != null) glass.bounds(bounds);
+            if (config.style == 0) return;
+            // Reserve the extent of the stroke and one pixel for antialiasing.
+            float inset = line * (config.style == 3 ? 1.5f : .5f) + 1f;
+            RectF rimBounds = new RectF(bounds);
+            rimBounds.inset(inset, inset);
+            path.reset();
+            if (!rimBounds.isEmpty()) {
+                float corner = Math.max(0f, radius - inset);
+                path.addRoundRect(rimBounds, corner, corner, Path.Direction.CW);
+            }
+            measure.setPath(path, true);
+            rimLength = measure.getLength();
+            if (config.style >= 2 && rimLength > 0f) {
+                int i = config.color;
+                shader = new SweepGradient(bounds.exactCenterX(), bounds.exactCenterY(),
+                        new int[]{COLORS[i], COLORS[(i+1)%6], COLORS[(i+3)%6], COLORS[i]}, null);
+            }
+        }
         boolean animated(){return config.style==3&&(Build.VERSION.SDK_INT<26?olderAnimationsAllowed:android.animation.ValueAnimator.areAnimatorsEnabled());}
         @Override public void draw(Canvas c) {
             for (int state : getState()) {
@@ -53,15 +73,40 @@ final class Appearance {
             if (glass == null) super.draw(c);
             else glass.draw(c, getCallback(), Appearance.alpha(ownAlpha, config), rim && config.style == 0,
                             Math.max(1f, line / 2f));
-            if(config.style==0)return;
+            if (rimLength <= 0f) return;
             drawEdge(c,animated()?SystemClock.uptimeMillis()%PERIOD/(float)PERIOD:0);
             if(animated()&&isVisible()&&getCallback()!=null){
                 unscheduleSelf(tick);scheduleSelf(tick,SystemClock.uptimeMillis()+FRAME);
             }
         }
-        void drawEdge(Canvas c,float phase){paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(line);paint.setAlpha(ownAlpha);if(config.style==1){paint.setShader(null);paint.setColor(COLORS[config.color]);paint.setAlpha(ownAlpha);}else{matrix.setRotate(phase*360,getBounds().exactCenterX(),getBounds().exactCenterY());if(shader!=null)shader.setLocalMatrix(matrix);paint.setShader(shader);}
-            if(config.style==3){paint.setStrokeWidth(line*3);paint.setAlpha(Math.round(ownAlpha*.16f));c.drawPath(path,paint);paint.setStrokeWidth(line);paint.setAlpha(ownAlpha);}c.drawPath(path,paint);paint.setShader(null);
-            if(config.style==3){paint.setStyle(Paint.Style.FILL);for(int i=0;i<2;i++){measure.getPosTan(((phase+i*.5f)%1)*measure.getLength(),point,null);paint.setColor(i==0?Color.WHITE:COLORS[config.color]);paint.setAlpha(ownAlpha);c.drawCircle(point[0],point[1],line*1.3f,paint);}}paint.setAlpha(255);
+        void drawEdge(Canvas canvas, float phase) {
+            if (rimLength <= 0f) return;
+            paint.setStyle(Paint.Style.STROKE);
+            if (shader == null) paint.setColor(COLORS[config.color]);
+            else {
+                matrix.setRotate(phase * 360, getBounds().exactCenterX(), getBounds().exactCenterY());
+                shader.setLocalMatrix(matrix);
+                paint.setShader(shader);
+            }
+            if (config.style == 3) {
+                paint.setStrokeWidth(line * 3);
+                paint.setAlpha(Math.round(ownAlpha * .16f));
+                canvas.drawPath(path, paint);
+            }
+            paint.setStrokeWidth(line);
+            paint.setAlpha(ownAlpha);
+            canvas.drawPath(path, paint);
+            paint.setShader(null);
+            if (config.style == 3) {
+                paint.setStyle(Paint.Style.FILL);
+                for (int i = 0; i < 2; i++) {
+                    measure.getPosTan(((phase + i * .5f) % 1) * rimLength, point, null);
+                    paint.setColor(i == 0 ? Color.WHITE : COLORS[config.color]);
+                    paint.setAlpha(ownAlpha);
+                    canvas.drawCircle(point[0], point[1], line * 1.3f, paint);
+                }
+            }
+            paint.setAlpha(255);
         }
         @Override public void setAlpha(int alpha){ownAlpha=alpha;super.setAlpha(alpha);}
         @Override public boolean setVisible(boolean visible,boolean restart){if(!visible)unscheduleSelf(tick);return super.setVisible(visible,restart);}

@@ -9,6 +9,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Build;
 import android.os.Bundle;
@@ -22,6 +23,8 @@ import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.FrameLayout;
@@ -102,6 +105,59 @@ public final class CarUi {
         if(normalOutline&&Appearance.load(context).style==0)fill.setStroke(dp(context,1),skin(context).outline);
         result.addState(new int[]{},fill);return result;
     }
+    static ScrollView editorScroll(Context context, View controls) {
+        ScrollView scroll = new ScrollView(context);
+        scroll.setScrollBarStyle(View.SCROLLBARS_INSIDE_INSET);
+        scroll.setVerticalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(dp(context, 8));
+        scroll.addView(controls, new ScrollView.LayoutParams(-1, -2));
+        return scroll;
+    }
+
+    static SeekBar editorSlider(Context context, Skin skin, String label, int value) {
+        SeekBar slider = new SeekBar(context);
+        slider.setFocusable(true);
+        slider.setMax(100);
+        slider.setProgress(value);
+        slider.setContentDescription(label);
+        GradientDrawable outline = new GradientDrawable();
+        outline.setCornerRadius(dp(context, 12));
+        outline.setStroke(dp(context, 2), skin.accent);
+        outline.setColor((skin.soft & 0xffffff) | 0x24000000);
+        StateListDrawable frame = new StateListDrawable();
+        frame.addState(new int[]{android.R.attr.state_enabled, android.R.attr.state_focused}, outline);
+        frame.addState(new int[]{}, new ColorDrawable(Color.TRANSPARENT));
+        slider.setBackground(frame);
+        styleSlider(slider, skin);
+        return slider;
+    }
+
+    private static void styleSlider(SeekBar slider, Skin skin) {
+        Context context = slider.getContext();
+        int size = dp(context, 28), inset = dp(context, 7);
+        GradientDrawable idle = new GradientDrawable();
+        idle.setShape(GradientDrawable.OVAL);
+        idle.setSize(size - 2 * inset, size - 2 * inset);
+        idle.setColor(skin.accent);
+        GradientDrawable focused = new GradientDrawable();
+        focused.setShape(GradientDrawable.OVAL);
+        focused.setSize(size, size);
+        focused.setColor(skin.ink);
+        focused.setStroke(dp(context, 2), skin.surface);
+        StateListDrawable thumb = new StateListDrawable();
+        thumb.addState(new int[]{android.R.attr.state_enabled, android.R.attr.state_focused}, focused);
+        thumb.addState(new int[]{}, new InsetDrawable(idle, inset));
+        if (Build.VERSION.SDK_INT >= 21) {
+            slider.setThumbTintList(null);
+            slider.setProgressTintList(ColorStateList.valueOf(skin.accent));
+            slider.setProgressBackgroundTintList(ColorStateList.valueOf(skin.outline));
+        }
+        slider.setThumb(thumb);
+        int side = (size + 1) / 2 + dp(context, 4);
+        slider.setPaddingRelative(Math.max(side, slider.getPaddingStart()), slider.getPaddingTop(),
+                Math.max(side, slider.getPaddingEnd()), slider.getPaddingBottom());
+    }
+
     public static TextView text(Context context,String value,float size,int color,boolean bold) {
         TextView view=new TextView(context);view.setText(value);view.setTextSize(size);view.setTextColor(color);
         view.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));view.setIncludeFontPadding(false);return view;
@@ -238,9 +294,10 @@ public final class CarUi {
         if(view instanceof ImageView&&(id.startsWith("v_btn_")||id.equals("v_return"))) {
             view.setMinimumWidth(dp(context,48));view.setMinimumHeight(dp(context,48));
         }
+        if(view instanceof SeekBar) styleSlider((SeekBar) view, skin);
         if(Build.VERSION.SDK_INT>=21) {
             if(view instanceof CompoundButton)((CompoundButton)view).setButtonTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked},{}},new int[]{skin.accent,skin.muted}));
-            if(view instanceof ProgressBar)((ProgressBar)view).setProgressTintList(ColorStateList.valueOf(skin.accent));
+            if(view instanceof ProgressBar && !(view instanceof SeekBar))((ProgressBar)view).setProgressTintList(ColorStateList.valueOf(skin.accent));
         }
         if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++)themeTree(group.getChildAt(i));}
     }

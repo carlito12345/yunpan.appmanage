@@ -7,7 +7,9 @@
     "sha256": "af02e0ed024ffd270d53c848bca36d853fa6cf6eed57d31c95070365f08357ea"
   },
   "local_ui_tests": {
-    "tests": 83,
+    "scope": "targeted",
+    "classes": ["AppearanceTest", "RemoteNavigationTest", "WallpaperTest"],
+    "tests": 26,
     "failures": 0,
     "errors": 0,
     "skipped": 0
@@ -21,12 +23,12 @@
     "com.yunpan.appmanage": {
       "name": "AppManager-1.9.3-R18-com.yunpan.appmanage.apk",
       "bytes": 27262941,
-      "sha256": "f3cad9413c75ab0af6b13cb33f5d2a16851330293c54f0d4bfded077f4dfe9f1"
+      "sha256": "25381b693f4cb28636e7bce8fdac112a27eaaad81e4474dc081e5eec5990dfce"
     },
     "com.maxinf.car": {
       "name": "AppManager-1.9.3-R18-com.maxinf.car.apk",
       "bytes": 27250653,
-      "sha256": "e75cf6520a7177f4a11dab4960ce71909a700d1b0fdf1b8124847baada452dc6"
+      "sha256": "4c2c4317bb34be10fafa68e886c5732f04db372ba28657a2562ff82f87174b82"
     }
   }
 }
