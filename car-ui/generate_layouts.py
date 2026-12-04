@@ -5,8 +5,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DECODED = ROOT.parent / '.work/decoded'
-RES = DECODED / 'res'
+RES = ROOT.parent / '.work/decoded/res'
 A = '{http://schemas.android.com/apk/res/android}'
 P = '{http://schemas.android.com/apk/res-auto}'
 

@@ -46,17 +46,17 @@ public class R5RegressionTest {
     void within(View child,View window){int[] c=new int[2],p=new int[2];child.getLocationOnScreen(c);window.getLocationOnScreen(p);assertTrue(c[0]>=p[0]&&c[0]+child.getWidth()<=p[0]+window.getWidth());}
     @Test public void fileMenuLatePopulationShrinksAndRetainsRealBinder()throws Exception{
         View root=f.fixture.inflate(f.context,"dialog_file_menu_center");RecyclerView list=(RecyclerView)id(root,"v_list");
-        x9.t1 adapter=new x9.t1();list.setLayoutManager(new LinearLayoutManager(f.context));list.setAdapter(adapter);
+        y9.t1 adapter=new y9.t1();list.setLayoutManager(new LinearLayoutManager(f.context));list.setAdapter(adapter);
         Dialog dialog=show(root,"dialog_file_menu_center");
         // ua.q8 shows first, then hides metadata and fills t1; ha.u5 can reveal metadata later.
         View metadata=id(root,"v_apk_lay");metadata.setVisibility(View.GONE);id(root,"v_cancel_default_text").setVisibility(View.GONE);
-        for(String action:new String[]{"浏览","删除","改名","压缩","复制","剪切","分享","复制2","剪切2","传送","属性","返回"})adapter.d.add(new x9.l3(com.yunpan.appmanage.R.drawable.tp_check1,action));adapter.notifyDataSetChanged();
+        for(String action:new String[]{"浏览","删除","改名","压缩","复制","剪切","分享","复制2","剪切2","传送","属性","返回"})adapter.d.add(new y9.l3(com.yunpan.appmanage.R.drawable.tp_check1,action));adapter.notifyDataSetChanged();
         for(int[] size:new int[][]{{1440,1920},{1920,1440}}){measure(dialog,size[0],size[1],"file-menu");assertSame(adapter,list.getAdapter());assertEquals(12,list.getChildCount());assertTrue(dialog.getWindow().getDecorView().getHeight()<size[1]*.8);for(int i=0;i<list.getChildCount();i++)within(list.getChildAt(i),dialog.getWindow().getDecorView());}
         int before=dialog.getWindow().getDecorView().getHeight();metadata.setVisibility(View.VISIBLE);measure(dialog,1920,1440,"file-menu-metadata");assertSame(metadata,id(root,"v_apk_lay"));assertTrue(metadata.getHeight()>0);assertTrue(dialog.getWindow().getDecorView().getHeight()>before);dialog.dismiss();
     }
     @Test public void realLongLogChecksAndEveryCommandFitClickablePanel()throws Exception{
-        View root=f.fixture.inflate(f.context,"dialog_key_map_logcat_add");RecyclerView checks=(RecyclerView)id(root,"v_list_check");checks.setLayoutManager(new LinearLayoutManager(f.context,0,false));x9.y0 adapter=new x9.y0(true);
-        for(String label:new String[]{"开启","等松开日志","仅触发一次","N秒内仅触发一次","长按松开不再执行单击操作"})adapter.d.add(new x9.x0(label,true));checks.setAdapter(adapter);
+        View root=f.fixture.inflate(f.context,"dialog_key_map_logcat_add");RecyclerView checks=(RecyclerView)id(root,"v_list_check");checks.setLayoutManager(new LinearLayoutManager(f.context,0,false));y9.y0 adapter=new y9.y0(true);
+        for(String label:new String[]{"开启","等松开日志","仅触发一次","N秒内仅触发一次","长按松开不再执行单击操作"})adapter.d.add(new y9.x0(label,true));checks.setAdapter(adapter);
         f.rows(root,"v_list","item_key_map_gn",false,"原映射动作");View save=id(root,"v_btn_click_save");final int[] calls={0};save.setOnClickListener(v->calls[0]++);Dialog dialog=show(root,"dialog_key_map_logcat_add");
         for(int[] size:new int[][]{{1440,1920},{1920,1440}}){measure(dialog,size[0],size[1],"log-form");assertEquals(5,checks.getChildCount());assertSame(adapter,checks.getAdapter());assertTrue("Label and input share one compact row",Math.abs(f.top(id(root,"v_edit_name"))-f.top(id(root,"v_ts1")))<65);for(int i=0;i<checks.getChildCount();i++){within(checks.getChildAt(i),dialog.getWindow().getDecorView());assertEquals(View.VISIBLE,id(checks.getChildAt(i),"v_ico").getVisibility());}for(String n:new String[]{"v_btn_click","v_btn_click_double","v_btn_click_long","v_btn_click_zh","v_btn_click_save"}){assertTrue(id(root,n).getHeight()>80);within(id(root,n),dialog.getWindow().getDecorView());}}
         assertSame(save,id(root,"v_btn_click_save"));save.performClick();assertEquals(1,calls[0]);dialog.dismiss();

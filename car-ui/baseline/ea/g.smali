@@ -1,4 +1,4 @@
-.class public abstract Lda/g;
+.class public abstract Lea/g;
 .super Lq/i;
 .source "SourceFile"
 
@@ -7,7 +7,7 @@
 
 
 # instance fields
-.field public A:Lda/g;
+.field public A:Lea/g;
 
 .field public final B:Landroid/os/Handler;
 
@@ -39,7 +39,7 @@
     .line 11
     .line 12
     .line 13
-    iput-object v0, p0, Lda/g;->B:Landroid/os/Handler;
+    iput-object v0, p0, Lea/g;->B:Landroid/os/Handler;
 
     .line 14
     .line 15
@@ -49,69 +49,144 @@
 
 # virtual methods
 .method public final attachBaseContext(Landroid/content/Context;)V
-    .locals 0
+    .locals 2
 
+    .line 1
     invoke-super {p0, p1}, Lq/i;->attachBaseContext(Landroid/content/Context;)V
+
+    .line 2
+    .line 3
+    .line 4
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    .line 5
+    .line 6
+    const/16 v1, 0x22
+
+    .line 7
+    .line 8
+    if-lt v0, v1, :cond_0
+
+    .line 9
+    .line 10
+    invoke-virtual {p1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    .line 11
+    .line 12
+    .line 13
+    move-result-object p1
+
+    .line 14
+    invoke-virtual {p1}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+
+    .line 15
+    .line 16
+    .line 17
+    move-result-object p1
+
+    .line 18
+    const/high16 v0, 0x3f800000    # 1.0f
+
+    .line 19
+    .line 20
+    iput v0, p1, Landroid/content/res/Configuration;->fontScale:F
+
+    .line 21
+    .line 22
+    :cond_0
     return-void
 .end method
 
 .method public final getResources()Landroid/content/res/Resources;
     .locals 3
 
+    .line 1
     invoke-static {}, Landroid/os/Looper;->myLooper()Landroid/os/Looper;
 
-
-
+    .line 2
+    .line 3
+    .line 4
     move-result-object v0
 
+    .line 5
     invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
 
-
-
+    .line 6
+    .line 7
+    .line 8
     move-result-object v1
 
+    .line 9
     if-ne v0, v1, :cond_0
 
-
+    .line 10
+    .line 11
     invoke-super {p0}, Lq/i;->getResources()Landroid/content/res/Resources;
 
-
-
+    .line 12
+    .line 13
+    .line 14
     move-result-object v0
 
+    .line 15
     if-eqz v0, :cond_0
 
-
+    .line 16
+    .line 17
     invoke-super {p0}, Lq/i;->getResources()Landroid/content/res/Resources;
 
-
-
+    .line 18
+    .line 19
+    .line 20
     move-result-object v0
 
-    invoke-static {p0}, Lcom/yunpan/appmanage/carui/CarUi;->designWidth(Landroid/content/Context;)F
+    .line 21
+    sget-object v1, Lcom/yunpan/appmanage/util/w;->a:Lcom/yunpan/appmanage/util/x;
 
-    move-result v1
+    .line 22
+    .line 23
+    iget v1, v1, Lcom/yunpan/appmanage/util/x;->r:I
 
+    .line 24
+    .line 25
+    int-to-float v1, v1
+
+    .line 26
     const/4 v2, 0x1
 
+    .line 27
     invoke-static {v0, v1, v2}, Lme/jessyan/autosize/AutoSizeCompat;->autoConvertDensity(Landroid/content/res/Resources;FZ)V
 
-
-
+    .line 28
+    .line 29
+    .line 30
     :cond_0
     invoke-super {p0}, Lq/i;->getResources()Landroid/content/res/Resources;
 
-
-
+    .line 31
+    .line 32
+    .line 33
     move-result-object v0
 
+    .line 34
     return-object v0
 .end method
 
 .method public final getSizeInDp()F
     .locals 1
-    invoke-static {p0}, Lcom/yunpan/appmanage/carui/CarUi;->designWidth(Landroid/content/Context;)F
-    move-result v0
+
+    .line 1
+    sget-object v0, Lcom/yunpan/appmanage/util/w;->a:Lcom/yunpan/appmanage/util/x;
+
+    .line 2
+    .line 3
+    iget v0, v0, Lcom/yunpan/appmanage/util/x;->r:I
+
+    .line 4
+    .line 5
+    int-to-float v0, v0
+
+    .line 6
     return v0
 .end method
 
@@ -128,164 +203,207 @@
 .method public final onConfigurationChanged(Landroid/content/res/Configuration;)V
     .locals 3
 
+    .line 1
     invoke-super {p0, p1}, Lq/i;->onConfigurationChanged(Landroid/content/res/Configuration;)V
 
-    invoke-virtual {p0}, Lda/g;->v()V
+    .line 2
+    .line 3
+    .line 4
+    iget-object p1, p0, Lea/g;->B:Landroid/os/Handler;
 
-
-
-    iget-object p1, p0, Lda/g;->B:Landroid/os/Handler;
-
-
+    .line 5
+    .line 6
     const/4 v0, 0x0
 
+    .line 7
     invoke-virtual {p1, v0}, Landroid/os/Handler;->removeCallbacksAndMessages(Ljava/lang/Object;)V
 
+    .line 8
+    .line 9
+    .line 10
+    new-instance v0, Lea/e;
 
-
-    new-instance v0, Lda/e;
-
-
+    .line 11
+    .line 12
     const/4 v1, 0x0
 
-    invoke-direct {v0, p0, v1}, Lda/e;-><init>(Lda/g;I)V
+    .line 13
+    invoke-direct {v0, p0, v1}, Lea/e;-><init>(Lea/g;I)V
 
-
-
+    .line 14
+    .line 15
+    .line 16
     const-wide/16 v1, 0x3e8
 
-
+    .line 17
+    .line 18
     invoke-virtual {p1, v0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 
-
-
+    .line 19
+    .line 20
+    .line 21
     return-void
 .end method
 
 .method public onCreate(Landroid/os/Bundle;)V
     .locals 2
 
-    invoke-super {p0, p1}, Landroidx/fragment/app/i0;->onCreate(Landroid/os/Bundle;)V
+    .line 1
+    invoke-super {p0, p1}, Landroidx/fragment/app/j0;->onCreate(Landroid/os/Bundle;)V
 
+    .line 2
+    .line 3
+    .line 4
+    invoke-virtual {p0}, Lea/g;->t()I
 
-
-    invoke-virtual {p0}, Lda/g;->t()I
-
-
-
+    .line 5
+    .line 6
+    .line 7
     move-result p1
 
+    .line 8
     invoke-virtual {p0, p1}, Lq/i;->setContentView(I)V
 
+    .line 9
+    .line 10
+    .line 11
+    iput-object p0, p0, Lea/g;->A:Lea/g;
 
-
-    iput-object p0, p0, Lda/g;->A:Lda/g;
-
-
+    .line 12
+    .line 13
     invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
 
-
-
+    .line 14
+    .line 15
+    .line 16
     move-result-object p1
 
+    .line 17
     invoke-virtual {p1}, Landroid/view/Window;->getDecorView()Landroid/view/View;
 
-
-
+    .line 18
+    .line 19
+    .line 20
     move-result-object p1
 
-    new-instance v0, Lda/f;
+    .line 21
+    new-instance v0, Lea/f;
 
+    .line 22
+    .line 23
+    invoke-direct {v0, p0}, Lea/f;-><init>(Lea/g;)V
 
-    invoke-direct {v0, p0}, Lda/f;-><init>(Lda/g;)V
-
-
-
+    .line 24
+    .line 25
+    .line 26
     invoke-virtual {p1, v0}, Landroid/view/View;->setOnSystemUiVisibilityChangeListener(Landroid/view/View$OnSystemUiVisibilityChangeListener;)V
 
-
-
+    .line 27
+    .line 28
+    .line 29
     invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
 
-
-
+    .line 30
+    .line 31
+    .line 32
     move-result-object p1
 
+    .line 33
     sget-object v0, Lcom/yunpan/appmanage/base/AppStart;->k:Lcom/yunpan/appmanage/base/AppStart;
 
-
+    .line 34
+    .line 35
     iget-object v0, v0, Lcom/yunpan/appmanage/base/AppStart;->b:Landroid/graphics/drawable/Drawable;
 
-
+    .line 36
+    .line 37
     invoke-virtual {p1, v0}, Landroid/view/Window;->setBackgroundDrawable(Landroid/graphics/drawable/Drawable;)V
 
-
-
+    .line 38
+    .line 39
+    .line 40
     invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
 
-
-
+    .line 41
+    .line 42
+    .line 43
     move-result-object p1
 
+    .line 44
     sget-object v0, Lcom/yunpan/appmanage/util/w;->a:Lcom/yunpan/appmanage/util/x;
 
-
+    .line 45
+    .line 46
     iget v0, v0, Lcom/yunpan/appmanage/util/x;->g0:I
 
-
+    .line 47
+    .line 48
     const/4 v1, 0x0
 
-    invoke-static {p1, v0, v1}, Lcom/bumptech/glide/d;->W(Landroid/view/Window;IZ)V
+    .line 49
+    invoke-static {p1, v0, v1}, Lcom/bumptech/glide/c;->Z(Landroid/view/Window;IZ)V
 
-
-
+    .line 50
+    .line 51
+    .line 52
     invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
 
-
-
+    .line 53
+    .line 54
+    .line 55
     move-result-object p1
 
+    .line 56
     const/16 v0, 0x80
 
-
+    .line 57
+    .line 58
     invoke-virtual {p1, v0}, Landroid/view/Window;->addFlags(I)V
 
+    .line 59
+    .line 60
+    .line 61
+    sget-object p1, Lkh/b;->a:Ljava/util/Stack;
 
-
-    sget-object p1, Lmf/c;->a:Ljava/util/Stack;
-
-
+    .line 62
+    .line 63
     if-nez p1, :cond_0
 
-
+    .line 64
+    .line 65
     new-instance p1, Ljava/util/Stack;
 
-
+    .line 66
+    .line 67
     invoke-direct {p1}, Ljava/util/Stack;-><init>()V
 
+    .line 68
+    .line 69
+    .line 70
+    sput-object p1, Lkh/b;->a:Ljava/util/Stack;
 
-
-    sput-object p1, Lmf/c;->a:Ljava/util/Stack;
-
-
+    .line 71
+    .line 72
     :cond_0
-    sget-object p1, Lmf/c;->a:Ljava/util/Stack;
+    sget-object p1, Lkh/b;->a:Ljava/util/Stack;
 
-
+    .line 73
+    .line 74
     invoke-virtual {p1, p0}, Ljava/util/AbstractCollection;->add(Ljava/lang/Object;)Z
 
+    .line 75
+    .line 76
+    .line 77
+    invoke-virtual {p0}, Lea/g;->v()V
 
+    .line 78
+    .line 79
+    .line 80
+    invoke-virtual {p0}, Lea/g;->u()V
 
-    invoke-virtual {p0}, Lda/g;->v()V
-
-
-
-    invoke-virtual {p0}, Lda/g;->u()V
-
-    invoke-static {p0}, Lcom/yunpan/appmanage/carui/LegacyUi;->activity(Landroid/app/Activity;)V
-
-
-
+    .line 81
+    .line 82
+    .line 83
     return-void
 .end method
 
@@ -298,7 +416,7 @@
     .line 2
     .line 3
     .line 4
-    iget-object v0, p0, Lda/g;->B:Landroid/os/Handler;
+    iget-object v0, p0, Lea/g;->B:Landroid/os/Handler;
 
     .line 5
     .line 6
@@ -310,7 +428,7 @@
     .line 8
     .line 9
     .line 10
-    sget-object v0, Lmf/c;->a:Ljava/util/Stack;
+    sget-object v0, Lkh/b;->a:Ljava/util/Stack;
 
     .line 11
     .line 12
@@ -329,29 +447,29 @@
     invoke-super {p0, p1}, Landroidx/activity/m;->onMultiWindowModeChanged(Z)V
 
     .line 4
-    iget-object p1, p0, Lda/g;->B:Landroid/os/Handler;
+    iget-object p1, p0, Lea/g;->B:Landroid/os/Handler;
 
     const/4 v0, 0x0
 
     invoke-virtual {p1, v0}, Landroid/os/Handler;->removeCallbacksAndMessages(Ljava/lang/Object;)V
 
     .line 5
-    new-instance v0, Lda/e;
+    new-instance v0, Lea/e;
 
     const/4 v1, 0x1
 
-    invoke-direct {v0, p0, v1}, Lda/e;-><init>(Lda/g;I)V
+    invoke-direct {v0, p0, v1}, Lea/e;-><init>(Lea/g;I)V
 
     const-wide/16 v1, 0x14d
 
     invoke-virtual {p1, v0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 
     .line 6
-    new-instance v0, Lda/e;
+    new-instance v0, Lea/e;
 
     const/4 v1, 0x2
 
-    invoke-direct {v0, p0, v1}, Lda/e;-><init>(Lda/g;I)V
+    invoke-direct {v0, p0, v1}, Lea/e;-><init>(Lea/g;I)V
 
     const-wide/16 v1, 0x3e8
 
@@ -367,7 +485,7 @@
     invoke-super {p0, p1, p2}, Landroidx/activity/m;->onMultiWindowModeChanged(ZLandroid/content/res/Configuration;)V
 
     .line 2
-    invoke-virtual {p0}, Lda/g;->v()V
+    invoke-virtual {p0}, Lea/g;->v()V
 
     return-void
 .end method
@@ -381,7 +499,7 @@
     .line 2
     .line 3
     .line 4
-    invoke-virtual {p0}, Lda/g;->v()V
+    invoke-virtual {p0}, Lea/g;->v()V
 
     .line 5
     .line 6
@@ -393,7 +511,7 @@
     .locals 4
 
     .line 1
-    invoke-super {p0}, Landroidx/fragment/app/i0;->onResume()V
+    invoke-super {p0}, Landroidx/fragment/app/j0;->onResume()V
 
     .line 2
     .line 3
@@ -444,13 +562,13 @@
     const/4 v2, 0x0
 
     .line 26
-    invoke-static {v0, v1, v2}, Lcom/bumptech/glide/d;->W(Landroid/view/Window;IZ)V
+    invoke-static {v0, v1, v2}, Lcom/bumptech/glide/c;->Z(Landroid/view/Window;IZ)V
 
     .line 27
     .line 28
     .line 29
     :cond_0
-    iget-object v0, p0, Lda/g;->B:Landroid/os/Handler;
+    iget-object v0, p0, Lea/g;->B:Landroid/os/Handler;
 
     .line 30
     .line 31
@@ -462,14 +580,14 @@
     .line 33
     .line 34
     .line 35
-    new-instance v1, Lda/e;
+    new-instance v1, Lea/e;
 
     .line 36
     .line 37
     const/4 v2, 0x3
 
     .line 38
-    invoke-direct {v1, p0, v2}, Lda/e;-><init>(Lda/g;I)V
+    invoke-direct {v1, p0, v2}, Lea/e;-><init>(Lea/g;I)V
 
     .line 39
     .line 40
@@ -483,14 +601,14 @@
     .line 44
     .line 45
     .line 46
-    new-instance v1, Lda/e;
+    new-instance v1, Lea/e;
 
     .line 47
     .line 48
     const/4 v2, 0x4
 
     .line 49
-    invoke-direct {v1, p0, v2}, Lda/e;-><init>(Lda/g;I)V
+    invoke-direct {v1, p0, v2}, Lea/e;-><init>(Lea/g;I)V
 
     .line 50
     .line 51
@@ -516,7 +634,7 @@
     .line 2
     .line 3
     .line 4
-    iget-object v0, p0, Lda/g;->B:Landroid/os/Handler;
+    iget-object v0, p0, Lea/g;->B:Landroid/os/Handler;
 
     .line 5
     .line 6
@@ -540,61 +658,85 @@
 .method public final v()V
     .locals 3
 
+    .line 1
     new-instance v0, Landroid/util/DisplayMetrics;
 
-
+    .line 2
+    .line 3
     invoke-direct {v0}, Landroid/util/DisplayMetrics;-><init>()V
 
-
-
+    .line 4
+    .line 5
+    .line 6
     invoke-virtual {p0}, Landroid/app/Activity;->getWindowManager()Landroid/view/WindowManager;
 
-
-
+    .line 7
+    .line 8
+    .line 9
     move-result-object v1
 
+    .line 10
     invoke-interface {v1}, Landroid/view/WindowManager;->getDefaultDisplay()Landroid/view/Display;
 
-
-
+    .line 11
+    .line 12
+    .line 13
     move-result-object v1
 
+    .line 14
     invoke-virtual {v1, v0}, Landroid/view/Display;->getMetrics(Landroid/util/DisplayMetrics;)V
 
-
-
+    .line 15
+    .line 16
+    .line 17
     invoke-static {}, Lme/jessyan/autosize/AutoSizeConfig;->getInstance()Lme/jessyan/autosize/AutoSizeConfig;
 
-
-
+    .line 18
+    .line 19
+    .line 20
     move-result-object v1
 
+    .line 21
     iget v2, v0, Landroid/util/DisplayMetrics;->widthPixels:I
 
-
+    .line 22
+    .line 23
     invoke-virtual {v1, v2}, Lme/jessyan/autosize/AutoSizeConfig;->setScreenWidth(I)Lme/jessyan/autosize/AutoSizeConfig;
 
-
-
+    .line 24
+    .line 25
+    .line 26
     move-result-object v1
 
+    .line 27
     iget v0, v0, Landroid/util/DisplayMetrics;->heightPixels:I
 
-
+    .line 28
+    .line 29
     invoke-virtual {v1, v0}, Lme/jessyan/autosize/AutoSizeConfig;->setScreenHeight(I)Lme/jessyan/autosize/AutoSizeConfig;
 
+    .line 30
+    .line 31
+    .line 32
+    sget-object v0, Lcom/yunpan/appmanage/util/w;->a:Lcom/yunpan/appmanage/util/x;
 
+    .line 33
+    .line 34
+    iget v0, v0, Lcom/yunpan/appmanage/util/x;->r:I
 
-    invoke-static {p0}, Lcom/yunpan/appmanage/carui/CarUi;->designWidth(Landroid/content/Context;)F
+    .line 35
+    .line 36
+    int-to-float v0, v0
 
-    move-result v0
-
+    .line 37
     const/4 v1, 0x1
 
+    .line 38
     invoke-static {p0, v0, v1}, Lme/jessyan/autosize/AutoSize;->autoConvertDensity(Landroid/app/Activity;FZ)V
 
-
-
+    .line 39
+    .line 40
+    .line 41
     return-void
 .end method
 
@@ -606,7 +748,7 @@
 
     .line 2
     .line 3
-    iget-object v1, p0, Lda/g;->A:Lda/g;
+    iget-object v1, p0, Lea/g;->A:Lea/g;
 
     .line 4
     .line 5

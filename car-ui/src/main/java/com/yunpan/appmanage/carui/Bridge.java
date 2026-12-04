@@ -97,7 +97,7 @@ public class Bridge {
         if (view == null) return false;
         if (view.getClass().getName().contains("RecyclerView")) try {
             Object adapter = view.getClass().getMethod("getAdapter").invoke(view);
-            if (adapter != null && adapter.getClass().getName().equals("x9.b1")) {
+            if (adapter != null && adapter.getClass().getName().equals("y9.b1")) {
                 toolAdapter = adapter; toolGrid = view; return true;
             }
         } catch (Exception ignored) { }

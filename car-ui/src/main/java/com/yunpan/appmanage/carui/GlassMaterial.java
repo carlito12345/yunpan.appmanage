@@ -37,7 +37,10 @@ final class GlassMaterial {
                 "#081521 #081521 #233D53 #F2F8FF #CFDEEB #5B7C95 #A4DDF5 #89C5E2 #101218 #172B3D #F2F8FF"),
         GLOW("gd-glow", "余晖", "暖色烟玻璃 · 大圆角 · 柔和边光", 1.34f, "gd_dm_sans.ttf", 500, null,
                 "#F3E1CA #F3E1CA #FFF5E7 #29211D #4B382C #B7A089 #87441B #733612 #FFFFFF #F8E7D4 #29211D",
-                "#211819 #211819 #513A2E #FFF5EA #F0DAC7 #9A7764 #FFC589 #F0AB70 #101218 #382923 #FFF5EA");
+                "#211819 #211819 #513A2E #FFF5EA #F0DAC7 #9A7764 #FFC589 #F0AB70 #101218 #382923 #FFF5EA"),
+        LIQUID("liquid-glass", "液态玻璃", "清透折射 · 柔亮边缘 · 自适应壁纸", 1.25f, "gd_manrope.ttf", 500, "'tnum'",
+                "#E1F0F3 #E1F0F3 #F6FDFF #152F3A #405C65 #A7C9D1 #176B83 #0D566D #FFFFFF #EAF8FA #152F3A",
+                "#071A23 #0B2731 #294D59 #F2FBFE #C4DCE2 #5C8995 #A6E8F7 #82D5EB #08232D #0D303A #F0FCFF");
 
         final String id, title, detail;
         final float radius;
@@ -138,6 +141,7 @@ final class GlassMaterial {
         private final double readout;
         private Bitmap previousSample;
         private BitmapShader reflectionShader;
+        private final LiquidGlassOptics liquid = new LiquidGlassOptics();
         private float calculatedTint;
         private LinearGradient tint, rim;
         private RadialGradient glint;
@@ -157,13 +161,16 @@ final class GlassMaterial {
             clip.addRoundRect(area, radius, radius, Path.Direction.CW);
             tint = new LinearGradient(area.left, area.top, area.left, area.bottom,
                     skin.soft, base, Shader.TileMode.CLAMP);
-            int light = skin.glass == Theme.PRISM ? 0x33D5EDFF
+            int light = skin.glass == Theme.LIQUID ? 0x4DE7FCFF : skin.glass == Theme.PRISM ? 0x33D5EDFF
                     : skin.glass == Theme.GLOW ? 0x38FFD5A5 : 0x29FFFFFF;
-            glint = new RadialGradient(area.left + area.width() * (skin.glass == Theme.PRISM ? .82f : .18f),
+            boolean rightGlint = skin.glass == Theme.PRISM || skin.glass == Theme.LIQUID;
+            glint = new RadialGradient(area.left + area.width() * (rightGlint ? .82f : .18f),
                     area.top, Math.max(1f, Math.min(area.width(), area.height()) * 1.18f),
                     light, light & 0xFFFFFF, Shader.TileMode.CLAMP);
             rim = new LinearGradient(area.left, area.top, area.right, area.bottom,
-                    new int[]{0xCBFFFFFF, 0x33FFFFFF, withAlpha(skin.accent, 58), 0x55FFFFFF},
+                    skin.glass == Theme.LIQUID
+                            ? new int[]{0xE8FFFFFF, 0x77D4F8FF, withAlpha(skin.accent, 82), 0xA4FFFFFF}
+                            : new int[]{0xCBFFFFFF, 0x33FFFFFF, withAlpha(skin.accent, 58), 0x55FFFFFF},
                     new float[]{0f, .35f, .73f, 1f}, Shader.TileMode.CLAMP);
         }
 
@@ -177,13 +184,30 @@ final class GlassMaterial {
             paint.setShader(null);
             float material = skin.dark ? .78f : .84f;
             Bitmap bitmap = null;
-            if (wallpaper != null && wallpaper.glassPhoto != null && target != null
+            if (skin.glass == Theme.LIQUID && wallpaper != null && target != null
+                    && wallpaper.getWidth() > 0 && wallpaper.getHeight() > 0) {
+                wallpaper.sampledBy(target);
+                bitmap = wallpaper.liquidFrame();
+                if (bitmap != null) {
+                    wallpaper.getLocationInWindow(wallpaperPosition);
+                    target.getLocationInWindow(targetPosition);
+                    photo.set(wallpaperPosition[0] - targetPosition[0], wallpaperPosition[1] - targetPosition[1],
+                            wallpaperPosition[0] - targetPosition[0] + wallpaper.getWidth(),
+                            wallpaperPosition[1] - targetPosition[1] + wallpaper.getHeight());
+                    // Dynamic frames reuse the bitmap, so refresh the contrast probes as well.
+                    previousPhoto.setEmpty();
+                    material = tintOver(bitmap);
+                    float tintCoverage = material * opacity / 255f;
+                    liquid.draw(target.getContext(), canvas, bitmap, area, photo, radius,
+                            Math.round(opacity * (1f - material) / (1f - tintCoverage)));
+                }
+            } else if (wallpaper != null && wallpaper.glassPhoto != null && target != null
                     && wallpaper.getWidth() > 0 && wallpaper.getHeight() > 0) {
                 wallpaper.sampledBy(target);
                 wallpaper.getLocationInWindow(wallpaperPosition);
                 target.getLocationInWindow(targetPosition);
                 Samples samples = wallpaper.glassPhoto;
-                bitmap = skin.glass == Theme.PRISM ? samples.soft : samples.dense;
+                bitmap = skin.glass == Theme.PRISM || skin.glass == Theme.LIQUID ? samples.soft : samples.dense;
                 wallpaper.photoBounds(bitmap, photo);
                 photo.offset(wallpaperPosition[0] - targetPosition[0], wallpaperPosition[1] - targetPosition[1]);
                 material = tintOver(bitmap);

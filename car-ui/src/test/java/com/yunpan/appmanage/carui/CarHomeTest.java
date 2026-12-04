@@ -174,6 +174,15 @@ public class CarHomeTest {
             home.refreshTheme();
             capture(home, 1280, 720, theme.id + "-day.png");
         }
+        assertTrue(findDescription(home, "切换界面主题").performClick());
+        View liquidCenter = ShadowDialog.getLatestDialog().getWindow().getDecorView();
+        assertTrue(findDescription(liquidCenter, "液态玻璃").performClick());
+        assertEquals(GlassMaterial.Theme.LIQUID, CarUi.skin(activity).glass);
+        home.refreshTheme();
+        capture(home, 1280, 720, "liquid-glass-day.png");
+        assertNotNull(home.wallpaper().liquidFrame());
+        assertTrue(findDescription(home, "切换夜间模式").performClick());
+        capture(home, 1280, 720, "liquid-glass-night.png");
     }
     private android.widget.EditText findInput(View view,String hint){
         if(view instanceof android.widget.EditText&&hint.contentEquals(((android.widget.EditText)view).getHint()))return(android.widget.EditText)view;

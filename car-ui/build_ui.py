@@ -8,14 +8,14 @@ import sys
 import zipfile
 from pathlib import Path
 
-from generate_layouts import DECODED, generate
-
 PROJECT = Path(__file__).resolve().parent
 WORKSPACE = PROJECT.parent
 BASE = Path(r'C:/Users/di-yu/Documents/Codex/2026-10-10/gd-gd/toolchain')
 JDK = BASE / 'java/jdk-17.0.20.1+1/bin'
 SDK = BASE / 'android-sdk'
 BUILDTOOLS = SDK / 'build-tools/36.0.0'
+APKTOOL = Path(r'C:/Users/di-yu/Documents/Codex/2026-11-02/homes-linecode-codex-cache-workspace-files/apktool.jar')
+DECODED = WORKSPACE / '.work/decoded'
 BUILD = PROJECT / 'build'
 BUILD.mkdir(exist_ok=True)
 
@@ -27,6 +27,7 @@ def run(args, log):
         raise RuntimeError(f'{log} failed: {result.returncode}')
 
 def compile_ui():
+    from generate_layouts import generate
     generate()
     sources = sorted((PROJECT/'src/main/java').rglob('*.java'))
     args = BUILD/'sources.args'
@@ -90,15 +91,15 @@ def patch_sources():
         def configuration(body):
             needle='invoke-super {p0, p1}, Lq/i;->onConfigurationChanged(Landroid/content/res/Configuration;)V'
             assert body.count(needle)==1
-            return body.replace(needle,needle+'\n\n    invoke-virtual {p0}, Lda/g;->v()V')
+            return body.replace(needle,needle+'\n\n    invoke-virtual {p0}, Lea/g;->v()V')
         text=method(text,'onConfigurationChanged(Landroid/content/res/Configuration;)V',configuration)
         text=method(text,'v()V',density)
         def init(body):
-            needle='invoke-virtual {p0}, Lda/g;->u()V'
+            needle='invoke-virtual {p0}, Lea/g;->u()V'
             assert body.count(needle)==1
             return body.replace(needle,needle+'\n\n    invoke-static {p0}, Lcom/yunpan/appmanage/carui/LegacyUi;->activity(Landroid/app/Activity;)V')
         return method(text,'onCreate(Landroid/os/Bundle;)V',init)
-    patch('da/g.smali',base)
+    patch('ea/g.smali',base)
     def grids(text):
         for signature in ['<init>(Landroid/content/Context;I)V','<init>(Landroid/content/Context;IIZ)V']:
             text=method(text,signature,lambda body: body.replace('.locals 0','.locals 0\n\n    invoke-static {p1, p2}, Lcom/yunpan/appmanage/carui/CarUi;->adaptColumns(Landroid/content/Context;I)I\n    move-result p2',1))
@@ -120,11 +121,11 @@ def patch_sources():
     patch('h6/a.smali',holder)
     def fragment(text):
         def init(body):
-            needle='invoke-virtual {p0}, Lda/h;->k()V'
+            needle='invoke-virtual {p0}, Lea/h;->k()V'
             assert body.count(needle)==1
             return body.replace(needle,needle+'\n\n    invoke-static {p0}, Lcom/yunpan/appmanage/carui/LegacyUi;->fragment(Ljava/lang/Object;)V')
         return method(text,'h(Z)V',init)
-    patch('da/h.smali',fragment)
+    patch('ea/h.smali',fragment)
     def floating(text):
         def inflate(body):
             body=body.replace('.locals 3','.locals 4\n    move v3, p1',1)
@@ -133,7 +134,7 @@ def patch_sources():
             return body.replace(needle,needle+'\n\n    invoke-static {p1, v3}, Lcom/yunpan/appmanage/carui/LegacyUi;->surface(Landroid/view/View;I)V')
         return method(text,'j(I)V',inflate)
     patch('v8/a.smali',floating)
-    patch('ha/a4.smali',lambda text: method(text,'show()V',lambda body: body.replace('    return-void','    invoke-static {p0}, Lcom/yunpan/appmanage/carui/CarUi;->dialog(Landroid/app/Dialog;)V\n\n    return-void')))
+    patch('ia/w3.smali',lambda text: method(text,'show()V',lambda body: body.replace('    return-void','    invoke-static {p0}, Lcom/yunpan/appmanage/carui/CarUi;->dialog(Landroid/app/Dialog;)V\n\n    return-void')))
     def back(text):
         def insert(body):
             return body.replace('.locals 7','.locals 7\n\n    invoke-static {p0}, Lcom/yunpan/appmanage/carui/CarUi;->back(Landroid/app/Activity;)Z\n    move-result v0\n    if-eqz v0, :carui_original_back\n    return-void\n    :carui_original_back',1)
@@ -162,8 +163,8 @@ def patch_sources():
         text = pet_preview(text, 'p0', owner + '->C', 'v0', 'v1',
                            '    # carui_pet_preview\n', 'return-void')
         def bind_size(body):
-            old_listener = (r'    new-instance v3, Lha/u4;\s+const/4 v4, 0x1\s+'
-                            r'invoke-direct \{v3, p0, v4, v1\}, Lha/u4;-><init>\(Ljava/lang/Object;ILjava/lang/Object;\)V\s+'
+            old_listener = (r'    new-instance v3, Lia/q4;\s+const/4 v4, 0x1\s+'
+                            r'invoke-direct \{v3, p0, v4, v1\}, Lia/q4;-><init>\(Ljava/lang/Object;ILjava/lang/Object;\)V\s+'
                             r'invoke-virtual \{v6, v3\}, Landroid/widget/SeekBar;->setOnSeekBarChangeListener\(Landroid/widget/SeekBar\$OnSeekBarChangeListener;\)V')
             replacement = (f'    iget-object v3, p0, {owner}->C:Landroid/widget/ImageView;\n'
                            '    invoke-static {v6, v3}, Lcom/yunpan/appmanage/carui/PetIcons;->bindSizePreview'
@@ -186,18 +187,18 @@ def patch_sources():
         text, 'p0', 'Lcom/yunpan/appmanage/ui/ActivityFloatButton;->M', 'v0', 'v1',
         '    if-ne v0, v1, :cond_1\n', 'return-void', '    const/4 v1, -0x1\n'))
     def pet_overlay(text):
-        text = pet_preview(text, 'v0', 'Lya/e;->i', 'v1', 'v7', '    if-ne v1, v7, :cond_8\n',
+        text = pet_preview(text, 'v0', 'Lza/e;->i', 'v1', 'v7', '    if-ne v1, v7, :cond_8\n',
                            'goto/16 :goto_4', '    const/4 v7, -0x1\n')
         # Listener mode 1 belongs to the icon; mode 0 handles the existing menu overlay.
         constructor = (r'(    const/4 v3, 0x1\n(?:\s*\.line \d+\n)*\s*'
-                       r'invoke-direct \{v2, v0, v3\}, Lya/c;-><init>\(Lya/e;I\)V\n)')
+                       r'invoke-direct \{v2, v0, v3\}, Lza/c;-><init>\(Lza/e;I\)V\n)')
         updated, count = re.subn(constructor, lambda match: match[1] +
             '    invoke-static {v2}, Lcom/yunpan/appmanage/carui/PetIcons;->withFeedback'
             '(Landroid/view/View$OnTouchListener;)Landroid/view/View$OnTouchListener;\n'
             '    move-result-object v2\n', text)
         assert count == 1, count
         return updated
-    patch('ya/e.smali', pet_overlay)
+    patch('za/e.smali', pet_overlay)
     (BUILD/'source-patches.json').write_text(json.dumps(changes,indent=2),encoding='utf-8')
     print('Patched '+str(len(changes))+' UI integration classes; backups retained.',flush=True)
 

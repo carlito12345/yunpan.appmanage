@@ -22,7 +22,7 @@ public final class ThemePicker {
             LinearLayout.LayoutParams scroller = new LinearLayout.LayoutParams(-1, 0, 1);
             scroller.topMargin = d(6);
             panel.addView(CarUi.editorScroll(c, controls), scroller);
-            section("GD 毛玻璃");
+            section("玻璃主题");
             WrapLayout glassChoices = new WrapLayout(context);
             for (GlassMaterial.Theme theme : GlassMaterial.Theme.values()) {
                 glassChoices.addView(themeCard(theme.id, theme.title, theme.detail, true));
@@ -84,7 +84,7 @@ public final class ThemePicker {
             card.addView(summary);
             card.setFocusable(true);
             card.setSelected(selected);
-            card.setContentDescription(glass ? "GD 毛玻璃 " + name : name);
+            card.setContentDescription(glass && !"liquid-glass".equals(id) ? "GD 毛玻璃 " + name : name);
             card.setOnClickListener(view -> commit(id, dark));
             if (!glass) {
                 LinearLayout.LayoutParams position = new LinearLayout.LayoutParams(-1, -2);

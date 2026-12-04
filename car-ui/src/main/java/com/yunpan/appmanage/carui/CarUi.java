@@ -211,6 +211,8 @@ public final class CarUi {
             @Override public void onActivityPaused(Activity activity){
                 activities.put(activity,Boolean.FALSE);
                 WallpaperView.activityState(activity,false);
+                View content = activity.findViewById(android.R.id.content);
+                if (content != null) CarMotion.finishLaunch(content);
             }
             @Override public void onActivityStopped(Activity activity){
                 View content=activity.findViewById(android.R.id.content);
@@ -223,13 +225,21 @@ public final class CarUi {
         window(activity);
         ViewGroup content=(ViewGroup)activity.findViewById(android.R.id.content);
         if(content==null||content.getChildCount()==0)return;
+        boolean animate = false;
         if(activity.getClass().getName().endsWith(".ActivityHome")) {
             if(homes.containsKey(activity))return;
             View legacy=content.getChildAt(0);content.removeView(legacy);
             CarHome home=new CarHome(activity,new Bridge(activity,legacy),legacy);
             homes.put(activity,home);content.addView(home,new ViewGroup.LayoutParams(-1,-1));
             if(state!=null)home.showPage(state.getInt("carui.page",-1));
-        }else refreshActivity(activity, false);
+            animate = true;
+        } else {
+            for (int i = 0; i < content.getChildCount(); i++) {
+                if (LegacyUi.isFunctionPage(content.getChildAt(i))) { animate = true; break; }
+            }
+            refreshActivity(activity, false);
+        }
+        if (state == null && animate) CarMotion.launch(content);
     }
     private static void refreshActivity(Activity activity, boolean reloadWallpaper) {
         if (activity.isFinishing() || activity.isDestroyed()) return;

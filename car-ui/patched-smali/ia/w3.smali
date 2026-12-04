@@ -1,4 +1,4 @@
-.class public abstract Lha/a4;
+.class public abstract Lia/w3;
 .super Landroid/app/Dialog;
 .source "SourceFile"
 
@@ -31,19 +31,19 @@
     const/4 v0, 0x1
 
     .line 2
-    iput-boolean v0, p0, Lha/a4;->d:Z
+    iput-boolean v0, p0, Lia/w3;->d:Z
 
     .line 3
-    iput-boolean v0, p0, Lha/a4;->e:Z
+    iput-boolean v0, p0, Lia/w3;->e:Z
 
     .line 4
-    iput-object p2, p0, Lha/a4;->b:Landroid/content/Context;
+    iput-object p2, p0, Lia/w3;->b:Landroid/content/Context;
 
     .line 5
-    iput-object p1, p0, Lha/a4;->a:Landroid/app/Activity;
+    iput-object p1, p0, Lia/w3;->a:Landroid/app/Activity;
 
     .line 6
-    iput p3, p0, Lha/a4;->c:I
+    iput p3, p0, Lia/w3;->c:I
 
     return-void
 .end method
@@ -52,10 +52,10 @@
     .locals 0
 
     .line 7
-    invoke-direct {p0, p1, p2, p3}, Lha/a4;-><init>(Landroid/app/Activity;Landroid/content/Context;I)V
+    invoke-direct {p0, p1, p2, p3}, Lia/w3;-><init>(Landroid/app/Activity;Landroid/content/Context;I)V
 
     .line 8
-    iput-boolean p4, p0, Lha/a4;->d:Z
+    iput-boolean p4, p0, Lia/w3;->d:Z
 
     return-void
 .end method
@@ -71,7 +71,7 @@
     .line 2
     .line 3
     .line 4
-    iget p1, p0, Lha/a4;->c:I
+    iget p1, p0, Lia/w3;->c:I
 
     .line 5
     .line 6
@@ -160,19 +160,19 @@
 
     .line 48
     .line 49
-    iget-object v1, p0, Lha/a4;->b:Landroid/content/Context;
+    iget-object v1, p0, Lia/w3;->b:Landroid/content/Context;
 
     .line 50
     .line 51
     const/4 v2, 0x1
 
     .line 52
-    invoke-static {p1, v0, v2}, Lcom/bumptech/glide/d;->W(Landroid/view/Window;IZ)V
+    invoke-static {p1, v0, v2}, Lcom/bumptech/glide/c;->Z(Landroid/view/Window;IZ)V
 
     .line 53
     .line 54
     .line 55
-    const p1, 0x7f0b055a
+    const p1, 0x7f0b055b
 
     .line 56
     .line 57
@@ -185,7 +185,7 @@
     move-result-object p1
 
     .line 62
-    const v0, 0x7f0b055b
+    const v0, 0x7f0b055c
 
     .line 63
     .line 64
@@ -198,7 +198,7 @@
     move-result-object v0
 
     .line 69
-    iget-boolean v2, p0, Lha/a4;->e:Z
+    iget-boolean v2, p0, Lia/w3;->e:Z
 
     .line 70
     .line 71
@@ -252,14 +252,14 @@
     .line 96
     .line 97
     :try_start_0
-    new-instance p1, Lha/z3;
+    new-instance p1, Lia/v3;
 
     .line 98
     .line 99
     const/4 v1, 0x0
 
     .line 100
-    invoke-direct {p1, v1}, Lha/z3;-><init>(I)V
+    invoke-direct {p1, v1}, Lia/v3;-><init>(I)V
 
     .line 101
     .line 102
@@ -279,44 +279,36 @@
 .method public show()V
     .locals 3
 
-    .line 1
     invoke-super {p0}, Landroid/app/Dialog;->show()V
 
-    .line 2
-    .line 3
-    .line 4
+
+
     sget-object v0, Lcom/yunpan/appmanage/util/w;->a:Lcom/yunpan/appmanage/util/x;
 
-    .line 5
-    .line 6
+
     iget-boolean v1, v0, Lcom/yunpan/appmanage/util/x;->H:Z
 
-    .line 7
-    .line 8
+
     if-eqz v1, :cond_0
 
-    .line 9
-    .line 10
+
     invoke-virtual {p0}, Landroid/app/Dialog;->getWindow()Landroid/view/Window;
 
-    .line 11
-    .line 12
-    .line 13
+
+
     move-result-object v1
 
-    .line 14
     iget v0, v0, Lcom/yunpan/appmanage/util/x;->g0:I
 
-    .line 15
-    .line 16
+
     const/4 v2, 0x1
 
-    .line 17
-    invoke-static {v1, v0, v2}, Lcom/bumptech/glide/d;->W(Landroid/view/Window;IZ)V
+    invoke-static {v1, v0, v2}, Lcom/bumptech/glide/c;->Z(Landroid/view/Window;IZ)V
 
-    .line 18
-    .line 19
-    .line 20
+
+
     :cond_0
+    invoke-static {p0}, Lcom/yunpan/appmanage/carui/CarUi;->dialog(Landroid/app/Dialog;)V
+
     return-void
 .end method

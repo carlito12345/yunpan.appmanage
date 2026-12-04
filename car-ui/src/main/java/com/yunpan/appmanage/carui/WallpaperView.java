@@ -27,8 +27,11 @@ public final class WallpaperView extends FrameLayout implements TextureView.Surf
     private final Activity owner;private final boolean preview;private final android.widget.ImageView staticImage;private int staticSelection=-1;private String staticUri="";private final TextureView video;private final Particles particles;
     private final WeakHashMap<View, Boolean> glassTargets = new WeakHashMap<>();
     GlassMaterial.Samples glassPhoto;
+    private Bitmap liquidFrame;
+    private boolean liquidDirty = true;
+    private long lastLiquidUpdate;
     private final ViewTreeObserver.OnScrollChangedListener alignGlass = () -> {
-        if (glassPhoto != null) invalidateGlass();
+        if (glassPhoto != null || CarUi.skin(getContext()).glass == GlassMaterial.Theme.LIQUID) invalidateGlass();
     };
     Wallpapers.Config config=new Wallpapers.Config();private MediaPlayer player;private Surface surface;private boolean attached,active,prepared,failed;private int position,videoWidth,videoHeight;
     public WallpaperView(Context c,boolean preview){super(c);this.preview=preview;owner=Wallpapers.owner(c);active=CarUi.isForeground(owner);setTag(CarUi.OWN);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);setClipChildren(true);staticImage=new android.widget.ImageView(c);staticImage.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);addView(staticImage,new LayoutParams(-1,-1));video=new TextureView(c);video.setSurfaceTextureListener(this);addView(video,new LayoutParams(-1,-1));particles=new Particles(c);addView(particles,new LayoutParams(-1,-1));live.add(new WeakReference<WallpaperView>(this));}
@@ -58,6 +61,7 @@ public final class WallpaperView extends FrameLayout implements TextureView.Surf
             staticSelection = -1;
         }
         glassPhoto = skin.glass == null || preview ? null : GlassMaterial.sample(staticImage.getDrawable());
+        liquidDirty = true;
         setBackgroundColor(off ? skin.background : Wallpapers.BACKGROUNDS[config.background]);
         staticImage.setVisibility(showStatic ? VISIBLE : GONE);
         video.setVisibility(config.mode.equals("video") && !config.uri.isEmpty() && !failed ? VISIBLE : GONE);
@@ -86,7 +90,7 @@ public final class WallpaperView extends FrameLayout implements TextureView.Surf
     private void open(){if(config.uri.isEmpty()||!video.isAvailable())return;try{player=new MediaPlayer();surface=new Surface(video.getSurfaceTexture());player.setSurface(surface);player.setDataSource(getContext(),Uri.parse(config.uri));player.setVolume(0,0);player.setLooping(true);player.setOnPreparedListener(new MediaPlayer.OnPreparedListener(){@Override public void onPrepared(MediaPlayer p){if(p!=player)return;prepared=true;videoWidth=p.getVideoWidth();videoHeight=p.getVideoHeight();crop();if(position>0)p.seekTo(position);if(running()){p.start();}}});player.setOnInfoListener(new MediaPlayer.OnInfoListener(){@Override public boolean onInfo(MediaPlayer p,int what,int extra){if(what==MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START&&config.still&&p==player)p.pause();return false;}});player.setOnVideoSizeChangedListener(new MediaPlayer.OnVideoSizeChangedListener(){@Override public void onVideoSizeChanged(MediaPlayer p,int w,int h){videoWidth=w;videoHeight=h;crop();}});player.setOnErrorListener(new MediaPlayer.OnErrorListener(){@Override public boolean onError(MediaPlayer p,int what,int extra){if(p==player)fail();return true;}});player.prepareAsync();}catch(Exception e){fail();}}
     private void fail(){failed=true;release();CarUi.message(getContext(),"视频无法播放，已暂用纯色背景；请重新选择本地视频");video.setVisibility(GONE);setBackgroundColor(Wallpapers.BACKGROUNDS[config.background]);}
     private void release(){if(player!=null){try{if(prepared)position=player.getCurrentPosition();}catch(RuntimeException ignored){}MediaPlayer old=player;player=null;prepared=false;old.setOnPreparedListener(null);old.setOnErrorListener(null);old.release();}if(surface!=null){surface.release();surface=null;}}
-    @Override protected void onSizeChanged(int w,int h,int oldw,int oldh){super.onSizeChanged(w,h,oldw,oldh);staticCrop();}
+    @Override protected void onSizeChanged(int w,int h,int oldw,int oldh){super.onSizeChanged(w,h,oldw,oldh);liquidDirty=true;staticCrop();}
     private void staticCrop(){Drawable image=staticImage.getDrawable();if(image==null||getWidth()==0||getHeight()==0)return;if(staticSelection!=0){staticImage.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);return;}float iw=image.getIntrinsicWidth(),ih=image.getIntrinsicHeight();if(iw<=0||ih<=0)return;RectF cover=new RectF();coverPhoto(iw,ih,cover);Matrix m=new Matrix();m.setScale(cover.width()/iw,cover.height()/ih);m.postTranslate(cover.left,cover.top);staticImage.setScaleType(android.widget.ImageView.ScaleType.MATRIX);staticImage.setImageMatrix(m);}
     void photoBounds(Bitmap sample, RectF result) {
         Drawable image = staticImage.getDrawable();
@@ -105,6 +109,49 @@ public final class WallpaperView extends FrameLayout implements TextureView.Surf
 
     void sampledBy(View target) { glassTargets.put(target, Boolean.TRUE); }
 
+    /** One bounded real wallpaper frame is shared by every visible liquid surface. */
+    Bitmap liquidFrame() {
+        if (getWidth() <= 0 || getHeight() <= 0) return null;
+        if (!liquidDirty && liquidFrame != null) return liquidFrame;
+        float scale = Math.min(1f, (float) Math.sqrt(180000f / ((float) getWidth() * getHeight())));
+        int width = Math.max(1, (int) (getWidth() * scale));
+        int height = Math.max(1, (int) (getHeight() * scale));
+        if (liquidFrame == null || liquidFrame.getWidth() != width || liquidFrame.getHeight() != height)
+            liquidFrame = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        liquidFrame.eraseColor(Color.TRANSPARENT);
+        Canvas frame = new Canvas(liquidFrame);
+        frame.scale(width / (float) getWidth(), height / (float) getHeight());
+        Drawable background = getBackground();
+        if (background != null) background.draw(frame);
+        if (staticImage.getVisibility() == VISIBLE) staticImage.draw(frame);
+        if (video.getVisibility() == VISIBLE && video.isAvailable()) {
+            try {
+                Bitmap videoFrame = video.getBitmap(width, height);
+                if (videoFrame != null) {
+                    frame.drawBitmap(videoFrame, null, new RectF(0, 0, getWidth(), getHeight()), null);
+                    videoFrame.recycle();
+                }
+            } catch (RuntimeException ignored) { /* The video surface may be reconnecting. */ }
+        }
+        if (particles.getVisibility() == VISIBLE) particles.draw(frame);
+        liquidDirty = false;
+        return liquidFrame;
+    }
+
+    boolean liquidAnimating() {
+        return running() && !config.still && CarMotion.enabled(getContext())
+                && (config.mode.equals("particles") || config.mode.equals("video"));
+    }
+
+    private void liquidChanged(long now) {
+        if (preview || !running() || glassTargets.isEmpty()
+                || CarUi.skin(getContext()).glass != GlassMaterial.Theme.LIQUID
+                || now - lastLiquidUpdate < 120) return;
+        lastLiquidUpdate = now;
+        liquidDirty = true;
+        invalidateGlass();
+    }
+
     void invalidateGlass() {
         for (View view : glassTargets.keySet()) if (view.isShown()) view.invalidate();
     }
@@ -112,7 +159,7 @@ public final class WallpaperView extends FrameLayout implements TextureView.Surf
     @Override public void onSurfaceTextureAvailable(SurfaceTexture s,int w,int h){sync();}
     @Override public void onSurfaceTextureSizeChanged(SurfaceTexture s,int w,int h){crop();}
     @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture s){release();return true;}
-    @Override public void onSurfaceTextureUpdated(SurfaceTexture s){}
+    @Override public void onSurfaceTextureUpdated(SurfaceTexture s){liquidChanged(SystemClock.uptimeMillis());}
     private final class Particles extends View {
         final ParticleScene scene = new ParticleScene();
         private long lastFrame;
@@ -128,6 +175,7 @@ public final class WallpaperView extends FrameLayout implements TextureView.Surf
                 scene.advance(config, Math.min(66, now - lastFrame) / 1000f);
                 lastFrame = now;
                 invalidate();
+                liquidChanged(now);
                 postOnAnimationDelayed(this, 16);
             }
         };

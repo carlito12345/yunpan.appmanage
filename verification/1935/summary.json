@@ -1,0 +1,47 @@
+{
+  "upstream": {
+    "version_name": "1.9.3",
+    "version_code": 1935,
+    "bytes": 18664373,
+    "sha256": "2a04b869a22f3f400e1f03319b9dc019defe44ed0fe406c9796b19be6700efd6"
+  },
+  "build": {
+    "patched_original_classes": 12,
+    "unchanged_classes_compared": 16440,
+    "resource_files_preserved": true,
+    "certificate_sha256": "c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8"
+  },
+  "packages": {
+    "com.yunpan.appmanage": {
+      "bytes": 27399155,
+      "sha256": "959b8857cb7fbdffbbbeff9822a00e9b6252603d21ab524c36c4c9e4d8eefe5f",
+      "signed_and_zipaligned": true
+    },
+    "com.maxinf.car": {
+      "bytes": 27386867,
+      "sha256": "8e223e3c5e83e51adcf4d8eb9068eff67efcd19db3922650f9e69a25c18318cd",
+      "signed_and_zipaligned": true
+    }
+  },
+  "tests": {
+    "pre_liquid_full_regression": 86,
+    "post_liquid_targeted_regression": 50,
+    "final_liquid_and_selection_tests": 4,
+    "checks": [
+      "real pixel refraction and changed source",
+      "animated particle sampling and still mode",
+      "spring interruption",
+      "theme selection day and night",
+      "remote navigation and original resources"
+    ]
+  },
+  "runtime_validation": {
+    "real_car_tested": false,
+    "android_13_shader_on_device_tested": false,
+    "pixel_copy_dynamic_dialog_on_device_tested": false
+  },
+  "third_party": {
+    "Kyant0/AndroidLiquidGlass": "Apache-2.0, source shader e09a0cb02de6d566c9de0070fcd3329d759ea005",
+    "YeMotion/simot0etf": "MIT, GD-compatible mesh adaptation"
+  }
+}
