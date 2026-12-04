@@ -133,6 +133,7 @@ final class GlassMaterial {
         private final float radius;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final Path clip = new Path();
+        private final Path liquidBand = new Path();
         private final RectF area = new RectF(), photo = new RectF(), inset = new RectF();
         private final int[] targetPosition = new int[2], wallpaperPosition = new int[2];
         private final int[] probe = new int[9];
@@ -199,7 +200,7 @@ final class GlassMaterial {
                     material = tintOver(bitmap);
                     float tintCoverage = material * opacity / 255f;
                     liquid.draw(target.getContext(), canvas, bitmap, area, photo, radius,
-                            Math.round(opacity * (1f - material) / (1f - tintCoverage)));
+                            Math.round(opacity * (1f - material) / (1f - tintCoverage)), 1f, 1.3f);
                 }
             } else if (wallpaper != null && wallpaper.glassPhoto != null && target != null
                     && wallpaper.getWidth() > 0 && wallpaper.getHeight() > 0) {
@@ -223,6 +224,23 @@ final class GlassMaterial {
             paint.setShader(glint);
             paint.setAlpha(opacity);
             canvas.drawRoundRect(area, radius, radius, paint);
+            if (bitmap != null && skin.glass == Theme.LIQUID && target != null) {
+                // The clear, refracting bevel sits over the readability tint, as on a real lens.
+                float band = Math.min(Math.min(area.width(), area.height()) * .08f,
+                        CarUi.dp(target.getContext(), 4));
+                inset.set(area); inset.inset(band, band);
+                if (!inset.isEmpty()) {
+                    liquidBand.reset();
+                    liquidBand.setFillType(Path.FillType.EVEN_ODD);
+                    liquidBand.addRoundRect(area, radius, radius, Path.Direction.CW);
+                    liquidBand.addRoundRect(inset, Math.max(0, radius - band), Math.max(0, radius - band), Path.Direction.CW);
+                    int edgeSave = canvas.save();
+                    canvas.clipPath(liquidBand);
+                    liquid.draw(target.getContext(), canvas, bitmap, area, photo, radius,
+                            Math.round(opacity * .42f), 1f, 1.3f);
+                    canvas.restoreToCount(edgeSave);
+                }
+            }
             canvas.restoreToCount(saved);
             if (nativeRim) {
                 inset.set(area);

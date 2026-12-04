@@ -6,10 +6,14 @@ import android.app.Dialog;
 import android.content.ClipData;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
+import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -18,6 +22,8 @@ import android.os.Build;
 import android.text.TextUtils;
 import android.view.DragEvent;
 import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -125,10 +131,10 @@ public final class CarHome extends FrameLayout implements Bridge.PageHost {
         int gutter = d(compact ? 8 : 16), gap = d(compact ? 12 : 24);
         int railWidth = d(compact ? 70 : 88);
         contentWidth = Math.max(1, width - gutter * 2 - railWidth - gap);
-        LinearLayout outer=horizontal();outer.setGravity(Gravity.TOP);
+        LinearLayout outer=horizontal();outer.setGravity(Gravity.TOP);outer.setClipChildren(false);outer.setClipToPadding(false);
         outer.setPadding(gutter, d(shortRail ? 4 : 16), gutter, d(shortRail ? 4 : 16));
         addView(outer,new FrameLayout.LayoutParams(-1,-1));
-        rail=vertical();rail.setGravity(Gravity.CENTER_HORIZONTAL);
+        rail=vertical();rail.setGravity(Gravity.CENTER_HORIZONTAL);rail.setClipChildren(false);rail.setClipToPadding(false);
         rail.setPadding(d(compact ? 4 : 8),d(shortRail ? 4 : 16),d(compact ? 4 : 8),d(shortRail ? 4 : 8));
         rail.setBackground(CarUi.rounded(activity,skin.rail,compact ? 26 : 32));
         outer.addView(rail,lp(railWidth,-1));
@@ -279,6 +285,8 @@ public final class CarHome extends FrameLayout implements Bridge.PageHost {
         }
 
         ScrollView destinations = new ScrollView(activity);
+        destinations.setClipChildren(false);
+        destinations.setClipToPadding(false);
         destinations.setFocusable(false);
         destinations.setVerticalScrollBarEnabled(shortRail);
         destinations.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
@@ -345,7 +353,7 @@ public final class CarHome extends FrameLayout implements Bridge.PageHost {
             if (item.isSelected() == (i == selected)) continue;
             boolean active = i == selected;
             item.setSelected(active);
-            int ink = active ? skin.onAccent : skin.railInk;
+            int ink = active && skin.glass != GlassMaterial.Theme.LIQUID ? skin.onAccent : skin.railInk;
             ((ImageView) item.getChildAt(0)).setImageDrawable(new Icons(ROUTE_ICONS[i], ink));
             TextView name = (TextView) item.getChildAt(1);
             name.setTextColor(ink);
@@ -360,12 +368,26 @@ public final class CarHome extends FrameLayout implements Bridge.PageHost {
     private final class RailTrack extends LinearLayout {
         private final RectF pill = new RectF();
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF lens = new RectF(), imageBounds = new RectF();
+        private final Path lensClip = new Path();
+        private final int[] trackPosition = new int[2], wallpaperPosition = new int[2];
+        private final LiquidGlassOptics idleOptics = new LiquidGlassOptics();
+        private final LiquidGlassOptics touchOptics = new LiquidGlassOptics();
         private ValueAnimator motion;
+        private ValueAnimator lensMotion;
+        private VelocityTracker velocity;
+        private Bitmap captured;
+        private Rect captureBounds;
+        private float lensY, pressure, stretch;
+        private boolean tracking, capturing;
+        private int captureVersion;
         private int selection;
 
         RailTrack() {
             super(activity);
             setOrientation(VERTICAL);
+            setClipChildren(false);
+            setClipToPadding(false);
         }
 
         @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
@@ -418,14 +440,238 @@ public final class CarHome extends FrameLayout implements Bridge.PageHost {
 
         @Override protected void onDetachedFromWindow() {
             stopMotion();
+            if (lensMotion != null) lensMotion.cancel();
+            lensMotion = null;
+            if (velocity != null) velocity.recycle();
+            velocity = null;
+            tracking = false;
+            captureVersion++;
+            captured = null;
             super.onDetachedFromWindow();
         }
 
         @Override protected void dispatchDraw(Canvas canvas) {
+            if (skin.glass == GlassMaterial.Theme.LIQUID) {
+                drawLiquidPill(canvas);
+                super.dispatchDraw(canvas);
+                if (!capturing && captured != null && pressure > .01f) drawTouchLens(canvas);
+                return;
+            }
             paint.setColor(skin.accent);
             float radius = d((shortRail ? 19 : 26) * (skin.glass == null ? 1f : skin.glass.radius));
             canvas.drawRoundRect(pill, radius, radius, paint);
             super.dispatchDraw(canvas);
+        }
+
+        private void drawLiquidPill(Canvas canvas) {
+            if (pill.isEmpty()) return;
+            float radius = Math.min(pill.width(), pill.height()) * .5f;
+            Bitmap background = wallpaper == null ? null : wallpaper.liquidFrame();
+            if (background != null) {
+                wallpaper.sampledBy(this);
+                getLocationInWindow(trackPosition);
+                wallpaper.getLocationInWindow(wallpaperPosition);
+                imageBounds.set(wallpaperPosition[0] - trackPosition[0], wallpaperPosition[1] - trackPosition[1],
+                        wallpaperPosition[0] - trackPosition[0] + wallpaper.getWidth(),
+                        wallpaperPosition[1] - trackPosition[1] + wallpaper.getHeight());
+                clipLens(canvas, pill, radius, () -> idleOptics.draw(activity, canvas, background, pill,
+                        imageBounds, radius, 255, 1.12f, 1.45f));
+            }
+            paint.setColor(skin.dark ? 0x5578CBE0 : 0x6695D9EA);
+            paint.setStyle(Paint.Style.FILL);
+            canvas.drawRoundRect(pill, radius, radius, paint);
+            lightRim(canvas, pill, radius, .8f);
+        }
+
+        private void drawTouchLens(Canvas canvas) {
+            View active = getChildAt(Math.max(0, Math.min(selection, getChildCount() - 1)));
+            if (active == null || captureBounds == null) return;
+            float p = Math.max(0f, Math.min(1.08f, pressure));
+            float width = getWidth() * (1f + .38f * p) * (1f - .18f * stretch);
+            float height = active.getHeight() * (1f + .46f * p) * (1f + stretch);
+            lens.set((getWidth() - width) * .5f, lensY - height * .5f,
+                    (getWidth() + width) * .5f, lensY + height * .5f);
+            float radius = Math.min(width, height) * .5f;
+            getLocationInWindow(trackPosition);
+            imageBounds.set(captureBounds.left - trackPosition[0], captureBounds.top - trackPosition[1],
+                    captureBounds.right - trackPosition[0], captureBounds.bottom - trackPosition[1]);
+            clipLens(canvas, lens, radius, () -> touchOptics.draw(activity, canvas, captured, lens,
+                    imageBounds, radius, 255, 1f + .28f * p, 1.8f));
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(skin.dark ? 0x187CDFF3 : 0x22FFFFFF);
+            canvas.drawRoundRect(lens, radius, radius, paint);
+            lightRim(canvas, lens, radius, 1f);
+        }
+
+        private void clipLens(Canvas canvas, RectF bounds, float radius, Runnable draw) {
+            lensClip.reset();
+            lensClip.addRoundRect(bounds, radius, radius, Path.Direction.CW);
+            int save = canvas.save();
+            canvas.clipPath(lensClip);
+            draw.run();
+            canvas.restoreToCount(save);
+        }
+
+        private void lightRim(Canvas canvas, RectF bounds, float radius, float alpha) {
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, d(1.5f)));
+            paint.setAlpha(Math.round(alpha * 255));
+            paint.setShader(new LinearGradient(bounds.left, bounds.top, bounds.right, bounds.bottom,
+                    new int[]{0xF5FFFFFF, 0xA3BCEFFF, 0x4A8EE2EE, 0xF2FFFFFF},
+                    new float[]{0f, .32f, .68f, 1f}, Shader.TileMode.CLAMP));
+            RectF inset = new RectF(bounds);
+            inset.inset(paint.getStrokeWidth() * .5f, paint.getStrokeWidth() * .5f);
+            canvas.drawRoundRect(inset, Math.max(0, radius - paint.getStrokeWidth() * .5f),
+                    Math.max(0, radius - paint.getStrokeWidth() * .5f), paint);
+            paint.setShader(null);
+            paint.setAlpha(255);
+            paint.setStyle(Paint.Style.FILL);
+        }
+
+        @Override public boolean onInterceptTouchEvent(MotionEvent event) {
+            return skin.glass == GlassMaterial.Theme.LIQUID
+                    && event.getActionMasked() == MotionEvent.ACTION_DOWN && closest(event.getY()) >= 0;
+        }
+
+        @Override public boolean onTouchEvent(MotionEvent event) {
+            if (skin.glass != GlassMaterial.Theme.LIQUID) return super.onTouchEvent(event);
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                int index = closest(event.getY());
+                if (index < 0) return false;
+                tracking = true;
+                getParent().requestDisallowInterceptTouchEvent(true);
+                if (velocity != null) velocity.recycle();
+                velocity = VelocityTracker.obtain();
+                velocity.addMovement(event);
+                lensY = event.getY();
+                stretch = 0f;
+                captureBackground();
+                animateLens(true, lensY);
+                return true;
+            }
+            if (!tracking) return false;
+            if (velocity != null) velocity.addMovement(event);
+            if (action == MotionEvent.ACTION_MOVE) {
+                View first = getChildAt(0), last = getChildAt(getChildCount() - 1);
+                lensY = Math.max((first.getTop() + first.getBottom()) * .5f,
+                        Math.min((last.getTop() + last.getBottom()) * .5f, event.getY()));
+                if (velocity != null) {
+                    velocity.computeCurrentVelocity(1000);
+                    float target = Math.min(.35f, Math.abs(velocity.getYVelocity()) / 6000f);
+                    stretch = stretch * .6f + target * .4f;
+                }
+                invalidate();
+                return true;
+            }
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                int index = action == MotionEvent.ACTION_UP ? closest(event.getY()) : selection;
+                tracking = false;
+                getParent().requestDisallowInterceptTouchEvent(false);
+                if (velocity != null) velocity.recycle();
+                velocity = null;
+                View chosen = index < 0 ? null : getChildAt(index);
+                float target = chosen == null ? lensY : (chosen.getTop() + chosen.getBottom()) * .5f;
+                if (action == MotionEvent.ACTION_UP && chosen != null) chosen.performClick();
+                animateLens(false, target);
+                return true;
+            }
+            return true;
+        }
+
+        private int closest(float y) {
+            int result = -1; float best = Float.MAX_VALUE;
+            for (int i = 0; i < getChildCount(); i++) {
+                View item = getChildAt(i);
+                if (item.getVisibility() != VISIBLE || !item.isEnabled() || item.getHeight() <= 0) continue;
+                float distance = Math.abs(y - (item.getTop() + item.getBottom()) * .5f);
+                if (distance < best) { best = distance; result = i; }
+            }
+            return result;
+        }
+
+        private void animateLens(boolean opening, float targetY) {
+            if (lensMotion != null) lensMotion.cancel();
+            float fromPressure = pressure, fromY = lensY, fromStretch = stretch;
+            if (!CarMotion.enabled(activity)) {
+                pressure = opening ? 1f : 0f;
+                if (!opening) { captured = null; captureVersion++; }
+                invalidate();
+                return;
+            }
+            lensMotion = ValueAnimator.ofFloat(0f, 1f);
+            lensMotion.setDuration(opening ? 190 : 360);
+            lensMotion.setInterpolator(opening ? new android.view.animation.OvershootInterpolator(.8f) : CarMotion.LAUNCH_SPRING);
+            lensMotion.addUpdateListener(animation -> {
+                float progress = (Float) animation.getAnimatedValue();
+                pressure = fromPressure + ((opening ? 1f : 0f) - fromPressure) * progress;
+                if (!opening) {
+                    lensY = fromY + (targetY - fromY) * progress;
+                    stretch = Math.max(0f, fromStretch * (1f - progress));
+                }
+                invalidate();
+            });
+            lensMotion.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(android.animation.Animator animation) {
+                    if (lensMotion == animation) lensMotion = null;
+                    if (!opening && !tracking) { pressure = 0f; captured = null; captureVersion++; invalidate(); }
+                }
+            });
+            lensMotion.start();
+        }
+
+        private void captureBackground() {
+            getLocationInWindow(trackPosition);
+            View decor = activity.getWindow().getDecorView();
+            int margin = d(40);
+            Rect bounds = new Rect(trackPosition[0] - margin, trackPosition[1] - margin,
+                    trackPosition[0] + getWidth() + margin, trackPosition[1] + getHeight() + margin);
+            if (!bounds.intersect(0, 0, decor.getWidth(), decor.getHeight())) return;
+            float scale = Math.min(1f, (float) Math.sqrt(180000f / ((float) bounds.width() * bounds.height())));
+            final Bitmap frame;
+            try { frame = Bitmap.createBitmap(Math.max(1, (int) (bounds.width() * scale)),
+                    Math.max(1, (int) (bounds.height() * scale)), Bitmap.Config.ARGB_8888); }
+            catch (OutOfMemoryError error) { return; }
+            int version = ++captureVersion;
+            captured = null;
+            if (Build.VERSION.SDK_INT >= 26) {
+                try {
+                    WindowCapture.copy(activity.getWindow(), bounds, frame, success -> {
+                        if (version != captureVersion || !isAttachedToWindow()) { frame.recycle(); return; }
+                        if (!success && !captureSoftware(decor, bounds, frame)) { frame.recycle(); return; }
+                        captureBounds = bounds;
+                        captured = frame;
+                        invalidate();
+                    });
+                    return;
+                } catch (RuntimeException ignored) { }
+            }
+            if (!captureSoftware(decor, bounds, frame)) { frame.recycle(); return; }
+            captureBounds = bounds;
+            captured = frame;
+            invalidate();
+        }
+
+        private boolean captureSoftware(View decor, Rect bounds, Bitmap frame) {
+            capturing = true;
+            try {
+                Canvas target = new Canvas(frame);
+                target.scale(frame.getWidth() / (float) bounds.width(), frame.getHeight() / (float) bounds.height());
+                target.translate(-bounds.left, -bounds.top);
+                decor.draw(target);
+                return true;
+            } catch (RuntimeException | OutOfMemoryError ignored) {
+                return false;
+            } finally { capturing = false; }
+        }
+    }
+
+    private interface CaptureResult { void complete(boolean success); }
+    private static final class WindowCapture {
+        static void copy(Window window, Rect bounds, Bitmap destination, CaptureResult result) {
+            android.view.PixelCopy.request(window, bounds, destination,
+                    value -> result.complete(value == android.view.PixelCopy.SUCCESS),
+                    new android.os.Handler(android.os.Looper.getMainLooper()));
         }
     }
     @Override public void page(int index){showPage(index);}

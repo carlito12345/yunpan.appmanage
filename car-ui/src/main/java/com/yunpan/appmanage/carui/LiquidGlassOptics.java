@@ -28,7 +28,7 @@ final class LiquidGlassOptics {
     private int[] pixels, componentPixels;
     private int lastGeneration = -1;
     private BitmapShader source;
-    private float lastRadius = -1f, lastDensity = -1f;
+    private float lastRadius = -1f, lastDensity = -1f, lastMagnification = -1f, lastStrength = -1f;
     private Object runtimeShader;
     private boolean shaderUnavailable;
 
@@ -41,6 +41,11 @@ final class LiquidGlassOptics {
 
     void draw(Context context, Canvas canvas, Bitmap bitmap, RectF area, RectF image,
               float radius, int opacity) {
+        draw(context, canvas, bitmap, area, image, radius, opacity, 1f, 1f);
+    }
+
+    void draw(Context context, Canvas canvas, Bitmap bitmap, RectF area, RectF image,
+              float radius, int opacity, float magnification, float strength) {
         if (bitmap == null || bitmap.isRecycled() || area.isEmpty() || image.isEmpty() || opacity <= 0) return;
         if (lastBitmap != bitmap) {
             lastBitmap = bitmap;
@@ -55,9 +60,10 @@ final class LiquidGlassOptics {
                 if (runtimeShader == null) runtimeShader = Api33.create(context);
                 matrix.setScale(image.width() / bitmap.getWidth(), image.height() / bitmap.getHeight());
                 matrix.postTranslate(image.left, image.top);
+                matrix.postScale(magnification, magnification, area.centerX(), area.centerY());
                 source.setLocalMatrix(matrix);
                 Api33.draw(runtimeShader, source, paint, canvas, area, radius,
-                        context.getResources().getDisplayMetrics().density);
+                        context.getResources().getDisplayMetrics().density, strength);
                 drawn = true;
             } catch (RuntimeException | LinkageError error) {
                 shaderUnavailable = true;
@@ -65,8 +71,9 @@ final class LiquidGlassOptics {
         }
         if (!drawn) {
             float density = context.getResources().getDisplayMetrics().density;
-            if (!lastArea.equals(area) || !lastImage.equals(image) || lastRadius != radius || lastDensity != density) {
-                prepare(area, image, radius, density);
+            if (!lastArea.equals(area) || !lastImage.equals(image) || lastRadius != radius || lastDensity != density
+                    || lastMagnification != magnification || lastStrength != strength) {
+                prepare(area, image, radius, density, magnification, strength);
                 lastGeneration = -1;
             }
             if (panelSource == null || lastGeneration != bitmap.getGenerationId()) sample(bitmap, area, image);
@@ -75,11 +82,12 @@ final class LiquidGlassOptics {
         canvas.restoreToCount(saved);
     }
 
-    private void prepare(RectF area, RectF image, float radius, float density) {
+    private void prepare(RectF area, RectF image, float radius, float density, float magnification, float strength) {
         lastArea.set(area); lastImage.set(image); lastRadius = radius; lastDensity = density;
+        lastMagnification = magnification; lastStrength = strength;
         float width = area.width(), height = area.height();
         float corner = Math.min(radius, Math.min(width, height) * .5f);
-        float band = Math.max(1f, Math.min(14f * density, corner * .65f));
+        float band = Math.max(1f, Math.min(18f * density, corner * .8f));
         int i = 0;
         for (int y = 0; y <= ROWS; y++) for (int x = 0; x <= COLUMNS; x++) {
             float px = width * x / COLUMNS, py = height * y / ROWS;
@@ -94,10 +102,10 @@ final class LiquidGlassOptics {
             float depth = Math.max(0f, Math.min(1f, -distance / band));
             float bend = (float) Math.pow(1f - depth, 2.5f);
             for (int channel = 0; channel < 3; channel++) {
-                float shift = bend * density * (7f + (1 - channel) * 1.3f);
+                float shift = bend * density * strength * (12f + (1 - channel) * 2.2f);
                 // Moving the sampled mesh outward makes the material look inward at its edge.
-                vertices[channel][i] = area.left + px + nx * shift;
-                vertices[channel][i + 1] = area.top + py + ny * shift;
+                vertices[channel][i] = area.centerX() + cx * magnification + nx * shift;
+                vertices[channel][i + 1] = area.centerY() + cy * magnification + ny * shift;
             }
             i += 2;
         }
@@ -151,15 +159,15 @@ final class LiquidGlassOptics {
         }
 
         static void draw(Object object, Shader source, Paint paint, Canvas canvas, RectF bounds,
-                         float radius, float density) {
+                         float radius, float density, float strength) {
             android.graphics.RuntimeShader shader = (android.graphics.RuntimeShader) object;
             shader.setInputShader("content", source);
             shader.setFloatUniform("size", bounds.width(), bounds.height());
             shader.setFloatUniform("offset", -bounds.left, -bounds.top);
             float r = Math.min(radius, Math.min(bounds.width(), bounds.height()) * .5f);
             shader.setFloatUniform("cornerRadii", r, r, r, r);
-            shader.setFloatUniform("refractionHeight", Math.max(1f, Math.min(14f * density, r * .65f)));
-            shader.setFloatUniform("refractionAmount", -7f * density);
+            shader.setFloatUniform("refractionHeight", Math.max(1f, Math.min(18f * density, r * .8f)));
+            shader.setFloatUniform("refractionAmount", -12f * density * strength);
             shader.setFloatUniform("depthEffect", 0f);
             shader.setFloatUniform("chromaticAberration", 1f);
             paint.setShader(shader);

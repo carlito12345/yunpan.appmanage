@@ -183,6 +183,23 @@ public class CarHomeTest {
         assertNotNull(home.wallpaper().liquidFrame());
         assertTrue(findDescription(home, "切换夜间模式").performClick());
         capture(home, 1280, 720, "liquid-glass-night.png");
+        View route = findDescription(home, "功能");
+        assertNotNull(route);
+        View track = (View) route.getParent();
+        float x = route.getLeft() + route.getWidth() / 2f;
+        float y = route.getTop() + route.getHeight() / 2f;
+        long now = android.os.SystemClock.uptimeMillis();
+        android.view.MotionEvent down = android.view.MotionEvent.obtain(now, now,
+                android.view.MotionEvent.ACTION_DOWN, x, y, 0);
+        assertTrue(track.dispatchTouchEvent(down));
+        down.recycle();
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(240, java.util.concurrent.TimeUnit.MILLISECONDS);
+        capture(home, 1280, 720, "liquid-lens-pressed.png");
+        android.view.MotionEvent up = android.view.MotionEvent.obtain(now, now + 240,
+                android.view.MotionEvent.ACTION_UP, x, y, 0);
+        assertTrue(track.dispatchTouchEvent(up));
+        up.recycle();
+        assertEquals("The lens must retain the original navigation action", 0, home.currentPage());
     }
     private android.widget.EditText findInput(View view,String hint){
         if(view instanceof android.widget.EditText&&hint.contentEquals(((android.widget.EditText)view).getHint()))return(android.widget.EditText)view;

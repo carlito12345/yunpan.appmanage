@@ -78,6 +78,21 @@ public class LiquidGlassOpticsTest {
         assertTrue("Still mode must stop refreshing the scene", stopped.sameAs(wallpaper.liquidFrame()));
     }
 
+    @Test public void pressedLensMagnifiesTheActualScene() {
+        Bitmap source = Bitmap.createBitmap(320, 192, Bitmap.Config.ARGB_8888);
+        Canvas sourceCanvas = new Canvas(source);
+        Paint stripe = new Paint();
+        for (int x = 0; x < 320; x++) {
+            stripe.setColor(Color.rgb(x * 255 / 319, 60, 170));
+            sourceCanvas.drawRect(x, 0, x + 1, 192, stripe);
+        }
+        Bitmap output = Bitmap.createBitmap(320, 192, Bitmap.Config.ARGB_8888);
+        new LiquidGlassOptics().draw(fixture.activity, new Canvas(output), source,
+                new RectF(32, 32, 288, 160), new RectF(0, 0, 320, 192), 24, 255, 1.28f, 1.8f);
+        assertTrue("Magnification must pull visible content towards the center",
+                Color.red(output.getPixel(100, 96)) > Color.red(source.getPixel(100, 96)) + 5);
+    }
+
     @Test public void springSettlesAndCanBeCancelled() {
         assertEquals(0f, CarMotion.LAUNCH_SPRING.getInterpolation(0f), .0001f);
         assertEquals(1f, CarMotion.LAUNCH_SPRING.getInterpolation(1f), .0001f);

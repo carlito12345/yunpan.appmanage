@@ -14,12 +14,12 @@
   "packages": {
     "com.yunpan.appmanage": {
       "bytes": 27399155,
-      "sha256": "959b8857cb7fbdffbbbeff9822a00e9b6252603d21ab524c36c4c9e4d8eefe5f",
+      "sha256": "d8815b9fcd2151ea35bd1d5a379fd0a058940e1337bd3edd4b3f6b4f0528aab4",
       "signed_and_zipaligned": true
     },
     "com.maxinf.car": {
-      "bytes": 27386867,
-      "sha256": "8e223e3c5e83e51adcf4d8eb9068eff67efcd19db3922650f9e69a25c18318cd",
+      "bytes": 27390963,
+      "sha256": "bf19a710316a434b6032b01de6313c112953a2f294a00f2328d66a6b68d2c8cd",
       "signed_and_zipaligned": true
     }
   },
@@ -27,8 +27,10 @@
     "pre_liquid_full_regression": 86,
     "post_liquid_targeted_regression": 50,
     "final_liquid_and_selection_tests": 4,
+    "revised_full_regression": 90,
     "checks": [
       "real pixel refraction and changed source",
+      "pressed lens magnifies sampled interface and retains navigation",
       "animated particle sampling and still mode",
       "spring interruption",
       "theme selection day and night",

@@ -6,7 +6,7 @@
 
 主题与壁纸中心的选项间距移到整行下方，按钮上沿和包边完整显示。遥控器聚焦滑杆时显示放大的滑块和焦点轮廓。
 
-此次接入 Kyant AndroidLiquidGlass 的透镜着色器，并在 Android 11 使用 GD 同源的实时背景取样、网格折射和 RGB 色散兼容实现；还加入应用启动弹簧曲线。新包名变体均通过签名及 ZIP 对齐检查；本轮未在实车验收。详见[更新日志](car-ui/更新日志.md)和[验证记录](verification/1935/summary.json)。构建输入见[原 APK 说明](input/README.md)。
+此次接入 Kyant AndroidLiquidGlass 的透镜着色器，并在 Android 11 使用 GD 同源的背景取样、网格折射和 RGB 色散兼容实现。按住侧栏时，透镜会对真实界面快照放大并产生折射、色散和弹簧形变；应用启动也加入弹簧曲线。两种包名均通过签名及 ZIP 对齐检查，90 项本地回归通过；本轮未在实车验收。详见[更新日志](car-ui/更新日志.md)和[验证记录](verification/1935/summary.json)。构建输入见[原 APK 说明](input/README.md)。
 
 **许可证与来源**
 
