@@ -1,0 +1,45 @@
+name: Sync Gitee mirror
+
+on:
+  push:
+    branches:
+      - main
+      - variants/package-customization
+  workflow_dispatch:
+  schedule:
+    - cron: '19 */6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitee-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Push source branches to Gitee
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_MIRROR_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$GITEE_TOKEN"
+          cat > "$RUNNER_TEMP/gitee-askpass" <<'EOF'
+          #!/bin/sh
+          case "$1" in
+            *sername*) printf '%s\n' 'carlito12345' ;;
+            *) printf '%s\n' "$GITEE_TOKEN" ;;
+          esac
+          EOF
+          chmod 700 "$RUNNER_TEMP/gitee-askpass"
+          export GIT_ASKPASS="$RUNNER_TEMP/gitee-askpass"
+          git push https://gitee.com/carlito12345/yunpan.appmanage.git \
+            refs/remotes/origin/main:refs/heads/main \
+            refs/remotes/origin/variants/package-customization:refs/heads/variants/package-customization
