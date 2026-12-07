@@ -186,9 +186,19 @@ def patch_sources():
     patch('com/yunpan/appmanage/ui/ActivityFloatButton.smali', lambda text: pet_preview(
         text, 'p0', 'Lcom/yunpan/appmanage/ui/ActivityFloatButton;->M', 'v0', 'v1',
         '    if-ne v0, v1, :cond_1\n', 'return-void', '    const/4 v1, -0x1\n'))
-    patch('ya/e.smali', lambda text: pet_preview(
-        text, 'v0', 'Lya/e;->i', 'v1', 'v7', '    if-ne v1, v7, :cond_8\n',
-        'goto/16 :goto_4', '    const/4 v7, -0x1\n'))
+    def pet_overlay(text):
+        text = pet_preview(text, 'v0', 'Lya/e;->i', 'v1', 'v7', '    if-ne v1, v7, :cond_8\n',
+                           'goto/16 :goto_4', '    const/4 v7, -0x1\n')
+        # Listener mode 1 belongs to the icon; mode 0 handles the existing menu overlay.
+        constructor = (r'(    const/4 v3, 0x1\n(?:\s*\.line \d+\n)*\s*'
+                       r'invoke-direct \{v2, v0, v3\}, Lya/c;-><init>\(Lya/e;I\)V\n)')
+        updated, count = re.subn(constructor, lambda match: match[1] +
+            '    invoke-static {v2}, Lcom/yunpan/appmanage/carui/PetIcons;->withFeedback'
+            '(Landroid/view/View$OnTouchListener;)Landroid/view/View$OnTouchListener;\n'
+            '    move-result-object v2\n', text)
+        assert count == 1, count
+        return updated
+    patch('ya/e.smali', pet_overlay)
     (BUILD/'source-patches.json').write_text(json.dumps(changes,indent=2),encoding='utf-8')
     print('Patched '+str(len(changes))+' UI integration classes; backups retained.',flush=True)
 

@@ -40,11 +40,13 @@ public final class CarUi {
         public final int background, surface, soft, ink, muted, outline, accent, pressedAccent, onAccent, rail, railInk;
         public final boolean dark;
         public final String theme;
+        final GlassMaterial.Theme glass;
         public Skin(boolean dark) { this("warm",dark); }
         public Skin(String theme,boolean dark) {
-            this.dark=dark;this.theme=theme;
+            this.dark=dark;this.theme=theme;this.glass=GlassMaterial.theme(theme);
             String[] colors;
-            if("cyan".equals(theme)) colors=dark?new String[]{"#07121D","#102230","#1A3444","#E8FAFF","#A3C6D5","#366579","#61E4FF","#A5F2FF","#06212B","#051019","#C8EFFF"}:new String[]{"#EBF6FA","#FAFEFF","#D8ECF3","#102C3C","#446473","#99BDC9","#006A83","#00566D","#FFFFFF","#0A2030","#D9F8FF"};
+            if(glass!=null) colors=glass.colors(dark);
+            else if("cyan".equals(theme)) colors=dark?new String[]{"#07121D","#102230","#1A3444","#E8FAFF","#A3C6D5","#366579","#61E4FF","#A5F2FF","#06212B","#051019","#C8EFFF"}:new String[]{"#EBF6FA","#FAFEFF","#D8ECF3","#102C3C","#446473","#99BDC9","#006A83","#00566D","#FFFFFF","#0A2030","#D9F8FF"};
             else if("mono".equals(theme)) colors=dark?new String[]{"#101112","#222426","#34373A","#F6F7F8","#B9BEC4","#646B72","#F2F3F5","#CED2D7","#141618","#08090A","#E4E7EB"}:new String[]{"#EDEFF1","#FFFFFF","#DDE1E5","#17191D","#525B65","#B1BAC4","#24282D","#454C55","#FFFFFF","#15171A","#EDF0F4"};
             else colors=dark?new String[]{"#171816","#252622","#32332D","#F5F1E8","#B6B6A9","#4E5046","#F0A060","#F5AE78","#271B12","#1D201B","#D8DCCE"}:new String[]{"#F4F1EA","#FFFEFA","#EAE5DA","#20221D","#66695F","#D6D3C7","#E99657","#F1B37A","#271B12","#1D201B","#D8DCCE"};
             background=Color.parseColor(colors[0]);surface=Color.parseColor(colors[1]);soft=Color.parseColor(colors[2]);ink=Color.parseColor(colors[3]);muted=Color.parseColor(colors[4]);outline=Color.parseColor(colors[5]);accent=Color.parseColor(colors[6]);pressedAccent=Color.parseColor(colors[7]);onAccent=Color.parseColor(colors[8]);rail=Color.parseColor(colors[9]);railInk=Color.parseColor(colors[10]);
@@ -71,12 +73,16 @@ public final class CarUi {
         DisplayMetrics metrics = new DisplayMetrics();
         try { ((WindowManager)context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getMetrics(metrics); }
         catch(Exception ignored) { return Math.min(count,3); }
-        return Math.min(count,metrics.widthPixels>metrics.heightPixels?5:3);
+        int limit = metrics.widthPixels > metrics.heightPixels ? 5 : 3;
+        float fontScale = Math.max(1f, context.getResources().getConfiguration().fontScale);
+        int fits = (int) (metrics.widthPixels / (metrics.density * 152 * fontScale));
+        return Math.max(1, Math.min(count, Math.min(fits, limit)));
     }
     public static GradientDrawable rounded(Context context,int color,float radius) {
         Skin s=skin(context);
-        GradientDrawable drawable=Appearance.background(context,color,radius,Appearance.load(context));
-        if(Appearance.load(context).style==0&&"cyan".equals(s.theme)&&(color==s.surface||color==s.rail))drawable.setStroke(dp(context,1),s.outline);
+        Appearance.Config style=Appearance.load(context);
+        GradientDrawable drawable=Appearance.background(context,color,radius,style);
+        if(style.style==0&&"cyan".equals(s.theme)&&(color==s.surface||color==s.rail))drawable.setStroke(dp(context,1),s.outline);
         return drawable;
     }
     public static StateListDrawable buttonBackground(Context context,int normal,int pressed,int stroke,float radius) {
@@ -99,7 +105,7 @@ public final class CarUi {
     public static void message(Context context,String message) { Toast.makeText(context,message,Toast.LENGTH_LONG).show(); }
     public static void window(Activity activity){
         Skin skin=skin(activity);Window window=activity.getWindow();window.setBackgroundDrawable(new ColorDrawable(skin.background));
-        if(Build.VERSION.SDK_INT>=21){window.setStatusBarColor(skin.background);window.setNavigationBarColor(skin.rail);}
+        if(Build.VERSION.SDK_INT>=21){window.setStatusBarColor(skin.background);window.setNavigationBarColor(skin.glass!=null&&!skin.dark?skin.ink:skin.rail);}
         if(Build.VERSION.SDK_INT>=23){int flags=window.getDecorView().getSystemUiVisibility();window.getDecorView().setSystemUiVisibility(skin.dark?flags&~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR:flags|View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);}
     }
     public static boolean back(Activity activity){CarHome home=homes.get(activity);return home!=null&&home.back();}

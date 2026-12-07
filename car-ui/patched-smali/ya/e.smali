@@ -1690,6 +1690,8 @@
 
     .line 671
     invoke-direct {v2, v0, v3}, Lya/c;-><init>(Lya/e;I)V
+    invoke-static {v2}, Lcom/yunpan/appmanage/carui/PetIcons;->withFeedback(Landroid/view/View$OnTouchListener;)Landroid/view/View$OnTouchListener;
+    move-result-object v2
 
     .line 672
     .line 673
