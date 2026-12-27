@@ -16,9 +16,69 @@
       "sha256": "b9bc0e36d9841ff8ebd1628baadf91d86feaf2df91255f6ab40de03f812783d9"
     },
     {
+      "path": ".github/FUNDING.yml",
+      "bytes": 87,
+      "sha256": "8e9874bb01aeed9e88feed3a19ecf3bd0001e57a34acacc50a69fe9de020536b"
+    },
+    {
       "path": ".gitignore",
       "bytes": 405,
       "sha256": "95c73739aee8628cdfc8790483e02b22d8f9a1978e34e7ba0c27f967b32023a8"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 844,
+      "sha256": "1f9ffa746c9bcddc0ed0269a974d386207aac3a6349c4cbda1476816f4f565b5"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1064,
+      "sha256": "097de9d508bec247f127c5e317b4c1a72f7896461f64a40e394aedaa88938322"
+    },
+    {
+      "path": "LICENSES/Apache-2.0.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "NOTICE",
+      "bytes": 1561,
+      "sha256": "f24a1e33df199580c6ce15861826abbce492cfede6d390a8e2d1aba2f5d129b1"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4150,
+      "sha256": "a8f6d4eb6288ccd9e3230f3327204661a6bbff4829559d491a12d89df9085028"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 398,
+      "sha256": "a0c2a5dd48ea51f39174cc81808381788456a6a2bde01ff1674b672564c4bb9d"
+    },
+    {
+      "path": "THIRD_PARTY.md",
+      "bytes": 1722,
+      "sha256": "c112f0b1f19350bffa14cd0c257dff8ed795c9a6818088ba3c786be9c91bbdd6"
+    },
+    {
+      "path": "car-ui/OneClickPackage.ps1",
+      "bytes": 4016,
+      "sha256": "3aad28e5f8b791b9ca4a1fb71917311de6582c53f7c98c7e9d1752642e975a79"
+    },
+    {
+      "path": "car-ui/PACKAGE_VARIANTS.md",
+      "bytes": 1141,
+      "sha256": "4b3191bb49dbb27322ab12e0d519b775ef1cf7bac9eef5fa3dac78dfb7e9250c"
+    },
+    {
+      "path": "car-ui/README.md",
+      "bytes": 1682,
+      "sha256": "b1bd5d1b19c3eaaa6b3ed0a2b24d24325d761cf4376d5c81399a75e80943306c"
+    },
+    {
+      "path": "car-ui/THIRD_PARTY_PACKAGE_TOOLS.txt",
+      "bytes": 731,
+      "sha256": "c11aba0b4d6b00bde42ba2d15d6e4848684ad2bd9bf9ae5f2a1e9fec2311b3c7"
     },
     {
       "path": "car-ui/apk_identity.py",
@@ -36,16 +96,6 @@
       "sha256": "93a049dd00529e88455593aedaba92a4c807b8369a9fcf29a018c6500ef52a1e"
     },
     {
-      "path": "car-ui/OneClickPackage.ps1",
-      "bytes": 4016,
-      "sha256": "3aad28e5f8b791b9ca4a1fb71917311de6582c53f7c98c7e9d1752642e975a79"
-    },
-    {
-      "path": "car-ui/PACKAGE_VARIANTS.md",
-      "bytes": 1141,
-      "sha256": "4b3191bb49dbb27322ab12e0d519b775ef1cf7bac9eef5fa3dac78dfb7e9250c"
-    },
-    {
       "path": "car-ui/platform.x509.pem",
       "bytes": 1675,
       "sha256": "9837de028f460c35cc8d3fa45f14eecce30f6fbfe4b93d399aef1acb80c20d14"
@@ -59,11 +109,6 @@
       "path": "car-ui/prepare_test_resources.py",
       "bytes": 3041,
       "sha256": "d97479ccedb94b06aebc1aa183997e7da8ab19151964caf01db8421f3e92aee0"
-    },
-    {
-      "path": "car-ui/README.md",
-      "bytes": 1682,
-      "sha256": "b1bd5d1b19c3eaaa6b3ed0a2b24d24325d761cf4376d5c81399a75e80943306c"
     },
     {
       "path": "car-ui/repackage-deps.json",
@@ -196,11 +241,6 @@
       "sha256": "0b7759178f26b93b765e59bf33b653f31179e33840a26b919df51544c286934c"
     },
     {
-      "path": "car-ui/src/main/assets/carui/liquid/kyant-lens.agsl",
-      "bytes": 3391,
-      "sha256": "989bfbb60a202a83168350dc2a7c2241a496d76d8f29d004f0aff845a3a06f3d"
-    },
-    {
       "path": "car-ui/src/main/assets/carui/liquid/NOTICE.txt",
       "bytes": 213,
       "sha256": "8ca3e969e70e75f92ba18d02bfb355001069e2fb4adbe297f7bcfa44c51aa649"
@@ -209,6 +249,11 @@
       "path": "car-ui/src/main/assets/carui/liquid/YeMotion-MIT.txt",
       "bytes": 1428,
       "sha256": "d59ea4852a9efe45089002563280c37af77b0da2ccb882269beb6899f82ddb81"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/liquid/kyant-lens.agsl",
+      "bytes": 3391,
+      "sha256": "989bfbb60a202a83168350dc2a7c2241a496d76d8f29d004f0aff845a3a06f3d"
     },
     {
       "path": "car-ui/src/main/assets/carui/pets/grok/00.png",
@@ -491,14 +536,14 @@
       "sha256": "f9088579973c16373664a96fb1b951c96a07816c43f3866a64d44135d04ead1d"
     },
     {
-      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/Wallpapers.java",
-      "bytes": 10923,
-      "sha256": "8616d375bbd11c54d17a30eecc00513c4d6efd7fbeff83570da4fe1cc884b89e"
-    },
-    {
       "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/WallpaperView.java",
       "bytes": 13612,
       "sha256": "e88431fcd4ed3f6d003456bae620a8d955a6460e8647f8438ffeb65a0c7282ca"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/Wallpapers.java",
+      "bytes": 10923,
+      "sha256": "8616d375bbd11c54d17a30eecc00513c4d6efd7fbeff83570da4fe1cc884b89e"
     },
     {
       "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/WrapLayout.java",
@@ -511,34 +556,14 @@
       "sha256": "f344a587bc69bb2fcbe6a5bc59809bb6264fc24200c009cd445ddfec7ffa350a"
     },
     {
-      "path": "car-ui/THIRD_PARTY_PACKAGE_TOOLS.txt",
-      "bytes": 731,
-      "sha256": "c11aba0b4d6b00bde42ba2d15d6e4848684ad2bd9bf9ae5f2a1e9fec2311b3c7"
-    },
-    {
       "path": "car-ui/tools/PackageDexRewriter.java",
       "bytes": 8959,
       "sha256": "5197f3f385d1988ff597243f2b57defb90c537bd650b107ba8bb5310e4ba7f5b"
     },
     {
-      "path": "CONTRIBUTING.md",
-      "bytes": 844,
-      "sha256": "1f9ffa746c9bcddc0ed0269a974d386207aac3a6349c4cbda1476816f4f565b5"
-    },
-    {
       "path": "docs/RELEASE.md",
       "bytes": 2987,
       "sha256": "bd9124795469d87a4941b41fa0a003747deebf23aadfd56b4cb23a64a6dc145c"
-    },
-    {
-      "path": "docs/sponsor/alipay.jpg",
-      "bytes": 209235,
-      "sha256": "66ff1b74efcb5b00becc321ba4b13514f5e01170a793d82be7e3fde85a057f17"
-    },
-    {
-      "path": "docs/sponsor/wechat.png",
-      "bytes": 192710,
-      "sha256": "77896577a2f9ef03c85f59a9581a06b4c6da39e1d34c9cf4fc39a31e852fdb7d"
     },
     {
       "path": "docs/SUPPORT.md",
@@ -551,39 +576,19 @@
       "sha256": "86ef0bdbbfbf7cba34e54cbff9e7f6c9e7169922fc31346fe29457a9438163bb"
     },
     {
-      "path": "LICENSE",
-      "bytes": 1064,
-      "sha256": "097de9d508bec247f127c5e317b4c1a72f7896461f64a40e394aedaa88938322"
+      "path": "docs/sponsor/alipay.jpg",
+      "bytes": 209235,
+      "sha256": "66ff1b74efcb5b00becc321ba4b13514f5e01170a793d82be7e3fde85a057f17"
     },
     {
-      "path": "LICENSES/Apache-2.0.txt",
-      "bytes": 11358,
-      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      "path": "docs/sponsor/wechat.png",
+      "bytes": 192710,
+      "sha256": "77896577a2f9ef03c85f59a9581a06b4c6da39e1d34c9cf4fc39a31e852fdb7d"
     },
     {
       "path": "local-input/README.md",
       "bytes": 216,
       "sha256": "0862ff152720edc6dfe059f6bcd8765bca3c449ec5b94a51d8934143a1f9e197"
-    },
-    {
-      "path": "NOTICE",
-      "bytes": 1561,
-      "sha256": "f24a1e33df199580c6ce15861826abbce492cfede6d390a8e2d1aba2f5d129b1"
-    },
-    {
-      "path": "README.md",
-      "bytes": 4150,
-      "sha256": "a8f6d4eb6288ccd9e3230f3327204661a6bbff4829559d491a12d89df9085028"
-    },
-    {
-      "path": "SECURITY.md",
-      "bytes": 398,
-      "sha256": "a0c2a5dd48ea51f39174cc81808381788456a6a2bde01ff1674b672564c4bb9d"
-    },
-    {
-      "path": "THIRD_PARTY.md",
-      "bytes": 1722,
-      "sha256": "c112f0b1f19350bffa14cd0c257dff8ed795c9a6818088ba3c786be9c91bbdd6"
     }
   ]
 }
