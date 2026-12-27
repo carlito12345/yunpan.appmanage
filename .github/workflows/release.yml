@@ -34,7 +34,7 @@ concurrency:
 
 jobs:
   verify-and-publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
@@ -64,12 +64,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sdkmanager "build-tools;36.0.0"
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          bt="$sdk/build-tools/36.0.0"
+          if [[ ! -x "$bt/apksigner" || ! -x "$bt/aapt2" || ! -x "$bt/zipalign" ]]; then
+            manager=$(find "$sdk/cmdline-tools" -type f -name sdkmanager -print -quit)
+            [[ -n "$manager" ]]
+            "$manager" --sdk_root="$sdk" "build-tools;36.0.0"
+          fi
+          [[ -x "$bt/apksigner" && -x "$bt/aapt2" && -x "$bt/zipalign" ]]
+          printf 'ANDROID_VERIFY_TOOLS=%s\n' "$bt" >> "$GITHUB_ENV"
       - name: Verify Android identity, public signing certificate and alignment
         shell: bash
         run: |
           set -euo pipefail
-          bt="$ANDROID_HOME/build-tools/36.0.0"
+          bt="$ANDROID_VERIFY_TOOLS"
           apk="$RUNNER_TEMP/release.apk"
           "$bt/apksigner" verify --verbose --print-certs "$apk" | tee "$RUNNER_TEMP/apksigner.txt"
           for scheme in 1 2 3; do
