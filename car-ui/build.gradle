@@ -1,0 +1,69 @@
+plugins { id 'java' }
+
+repositories { mavenCentral(); google() }
+sourceCompatibility = JavaVersion.VERSION_17
+targetCompatibility = JavaVersion.VERSION_17
+
+def sdk = providers.environmentVariable('ANDROID_SDK_ROOT')
+        .orElse(providers.environmentVariable('ANDROID_HOME'))
+def decoded = providers.environmentVariable('CARUI_DECODED_RES')
+def python = providers.environmentVariable('CARUI_PYTHON').orElse('python')
+def generated = layout.buildDirectory.dir('generated-main')
+def indexFile = generated.map { it.file('com/yunpan/appmanage/carui/ResourceIndex.java') }
+def report = layout.buildDirectory.file('module-coverage.json')
+sourceSets.main.java.srcDir(generated)
+
+dependencies {
+    compileOnly files(sdk.map { new File(it, 'platforms/android-36/android.jar') })
+}
+tasks.register('generateResourceIndex', Exec) {
+    inputs.file file('generate_layouts.py')
+    if (decoded.isPresent()) inputs.dir(file(decoded.get()))
+    outputs.file indexFile
+    outputs.file report
+    doFirst {
+        if (!decoded.isPresent()) throw new GradleException('Set CARUI_DECODED_RES to your locally authorized decoded resource directory (contains values/public.xml and layout/).')
+        commandLine python.get(), file('generate_layouts.py').absolutePath,
+            '--decoded-res', decoded.get(), '--output', indexFile.get().asFile.absolutePath,
+            '--report', report.get().asFile.absolutePath
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+compileJava {
+    dependsOn 'generateResourceIndex'
+    options.release = 8
+    doFirst {
+        if (!sdk.isPresent() || !new File(sdk.get(), 'platforms/android-36/android.jar').isFile())
+            throw new GradleException('Install Android SDK platform 36 and set ANDROID_SDK_ROOT or ANDROID_HOME.')
+    }
+}
+
+// Historical integration tests use the original application's resources and local
+// test-only generated adapters. They are not a stand-alone regression suite.
+if (providers.gradleProperty('caruiIntegrationTests').orElse('false').get() == 'true') {
+    sourceSets.test.java.setSrcDirs(['src/integrationTest/java', 'build/test-r', 'build/test-legacy'])
+    dependencies {
+        testImplementation files(sdk.map { new File(it, 'platforms/android-36/android.jar') })
+        testImplementation('org.robolectric:robolectric:4.17') {
+            exclude group: 'androidx.test', module: 'monitor'
+            exclude group: 'androidx.test.espresso', module: 'espresso-idling-resource'
+        }
+        testImplementation 'junit:junit:4.13.2'
+        testImplementation fileTree(dir: 'build/test-deps', include: '*.jar')
+    }
+    compileTestJava.doFirst {
+        if (!file('build/test-r').isDirectory() || !file('build/test-legacy').isDirectory() || !file('build/test-deps').isDirectory())
+            throw new GradleException('Prepare local integration fixtures as described in README.md.')
+    }
+    test {
+        maxHeapSize = '2g'
+        if (!System.getenv('CARUI_ORIGINAL_APK')) throw new GradleException('Set CARUI_ORIGINAL_APK for local integration tests.')
+        systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+        systemProperty 'carui.original.apk', file(System.getenv('CARUI_ORIGINAL_APK')).absolutePath
+        systemProperty 'carui.decoded.res', decoded.get()
+        systemProperty 'carui.preview.dir', layout.buildDirectory.dir('previews').get().asFile.absolutePath
+        systemProperty 'java.awt.headless', 'true'
+    }
+} else {
+    tasks.named('test').configure { enabled = false }
+}

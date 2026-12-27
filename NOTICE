@@ -1,0 +1,18 @@
+应用管家车机 UI 扩展
+Copyright 2026 carlito
+
+定制源码：https://github.com/carlito12345/yunpan.appmanage
+源码来自 R9、R18 的原创车机 UI、集成测试及辅助工具，本分支集成了 1.9.3（1938）的 UI 适配。
+
+原应用：应用管家社区官方【应用管家】。
+来源：https://pd.qq.com/s/7eyokceit?b=5
+
+carlito 有权再许可的自有原创代码按 MIT 许可证（LICENSE）开放。此前已授予的 Apache-2.0 权利继续有效。应用管家原应用及各第三方组件的版权、适用许可和声明分别归其权利人。
+原 APK、原业务代码、原资源、反编译结果、第三方素材以及签名材料不随本候选分发；分别适用其权利人的授权与声明。原应用作者和定制作者分开署名。
+
+唯一签名材料例外：原仓库 car-ui/platform.x509.pem 的 X.509 公钥证书仅用于校验签名身份，非私钥，不按 MIT 授权扩展到原应用。
+
+液态玻璃 shader 保留 Kyant 的 Apache-2.0 及 NOTICE；YeMotion 改编保留其上游 MIT 声明。Grok Ball 动画保留 TyCoding 的上游 MIT 声明。随附字体分别保留 SIL OFL 1.1 文本。对应声明与来源见 docs/THIRD_PARTY.md 及各素材目录。
+构建及历史测试使用 Android SDK、AndroidX、Robolectric、JUnit、Kotlin 等外部依赖，版本、坐标与官方仓库见 docs/THIRD_PARTY.md。它们不随本候选打包，并继续适用各自发布物的许可证与 NOTICE。
+
+所引用的工具链及第三方依赖仓库、许可证和分发边界见 THIRD_PARTY.md。

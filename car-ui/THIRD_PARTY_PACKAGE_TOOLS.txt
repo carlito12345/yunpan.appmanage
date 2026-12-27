@@ -1,0 +1,18 @@
+Package customization tool dependencies
+
+Google Smali / dexlib2 3.0.9
+https://android.googlesource.com/platform/external/google-smali/
+https://github.com/google/smali
+Upstream project uses BSD-style licensing. The tool retrieves the published
+smali-dexlib2 artifact into its local cache, including its original license.
+
+Guava 33.4.0-jre
+https://github.com/google/guava
+Apache License 2.0. The published artifact retains META-INF/LICENSE and other
+upstream metadata in the local cache.
+
+Pinned artifact URLs and SHA256: repackage-deps.json.
+Launcher images are local inputs supplied by the tool's user.
+Customization author: carlito
+Original APK source: 应用管家社区官方【应用管家】
+https://pd.qq.com/s/7eyokceit?b=5

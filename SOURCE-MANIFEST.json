@@ -1,0 +1,589 @@
+{
+  "origin": "carlito12345/yunpan.appmanage",
+  "source_basis": [
+    "R9",
+    "R18"
+  ],
+  "compatible_input": {
+    "package": "com.yunpan.appmanage",
+    "version_name": "1.9.3",
+    "version_code": 1938
+  },
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 207,
+      "sha256": "b9bc0e36d9841ff8ebd1628baadf91d86feaf2df91255f6ab40de03f812783d9"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 405,
+      "sha256": "95c73739aee8628cdfc8790483e02b22d8f9a1978e34e7ba0c27f967b32023a8"
+    },
+    {
+      "path": "car-ui/apk_identity.py",
+      "bytes": 10545,
+      "sha256": "f5fc0aa4dd4fd6f4e5d32247d8f38c74c3f4e012791f1d03e1fefcb8ea5eeec2"
+    },
+    {
+      "path": "car-ui/build.gradle",
+      "bytes": 3547,
+      "sha256": "19729ffb78137ae5a4a6140e44687772674a30edd9a3bf521ca22cb69811140f"
+    },
+    {
+      "path": "car-ui/generate_layouts.py",
+      "bytes": 5974,
+      "sha256": "93a049dd00529e88455593aedaba92a4c807b8369a9fcf29a018c6500ef52a1e"
+    },
+    {
+      "path": "car-ui/OneClickPackage.ps1",
+      "bytes": 4016,
+      "sha256": "3aad28e5f8b791b9ca4a1fb71917311de6582c53f7c98c7e9d1752642e975a79"
+    },
+    {
+      "path": "car-ui/PACKAGE_VARIANTS.md",
+      "bytes": 1141,
+      "sha256": "4b3191bb49dbb27322ab12e0d519b775ef1cf7bac9eef5fa3dac78dfb7e9250c"
+    },
+    {
+      "path": "car-ui/platform.x509.pem",
+      "bytes": 1675,
+      "sha256": "9837de028f460c35cc8d3fa45f14eecce30f6fbfe4b93d399aef1acb80c20d14"
+    },
+    {
+      "path": "car-ui/prepare_binding_tests.py",
+      "bytes": 6099,
+      "sha256": "c6332d32a085bb26c4fcce4fb5571b97b3f93799a02174b4b48ca9deeb45d729"
+    },
+    {
+      "path": "car-ui/prepare_test_resources.py",
+      "bytes": 3041,
+      "sha256": "d97479ccedb94b06aebc1aa183997e7da8ab19151964caf01db8421f3e92aee0"
+    },
+    {
+      "path": "car-ui/README.md",
+      "bytes": 1682,
+      "sha256": "b1bd5d1b19c3eaaa6b3ed0a2b24d24325d761cf4376d5c81399a75e80943306c"
+    },
+    {
+      "path": "car-ui/repackage-deps.json",
+      "bytes": 462,
+      "sha256": "9f8eaa94d8b78871efe0266b15b64d70c33edbac6ac6c14cab31e13a953de585"
+    },
+    {
+      "path": "car-ui/repackage.example.json",
+      "bytes": 234,
+      "sha256": "0f5e359327c6747f47377310e432aeeeef7c2704af8b671e31cc1ced2834d4af"
+    },
+    {
+      "path": "car-ui/repackage_apk.py",
+      "bytes": 12809,
+      "sha256": "8e99e200f44129e13e639f36e942f9e90b8d4b15be3d397e099fcd0e4181d412"
+    },
+    {
+      "path": "car-ui/settings.gradle",
+      "bytes": 39,
+      "sha256": "c651e828a53ae1084a3a22c3106bc26c3aaf693ecd770154ed4127e5727ab183"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/AppearanceTest.java",
+      "bytes": 14243,
+      "sha256": "e3510d792224585032de873752c5ca14aaf04f887066028e8824ee1398aa6f69"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/CarHomeTest.java",
+      "bytes": 22063,
+      "sha256": "287ea6f4822cff06b4855c57e2fd473b2fe797e9a9ac0364e79133921a2ea8b9"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/LegacyResourceTest.java",
+      "bytes": 30044,
+      "sha256": "77944fc0b97ac5038da59a0e5ffd54c068eda0acd618cb9c736c25d04eb96d8c"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/LiquidGlassOpticsTest.java",
+      "bytes": 5486,
+      "sha256": "5213997778d01056aa021bc881d0e42b0b05016dd6ce07cfce1b6547a9209aba"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/PetIconsTest.java",
+      "bytes": 8687,
+      "sha256": "886ad0040dd7ad68c3783ac2e0c5b5a315edde407ebd7b9aea81faedbcfb8690"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/R11RegressionTest.java",
+      "bytes": 9465,
+      "sha256": "a0111ec1d67ef50cc03f50e95016eff6af7555c934a26c02c80a7ba6e7d26ca6"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/R13RegressionTest.java",
+      "bytes": 10195,
+      "sha256": "cd0e991fcbc66abb52818c873c4b44b8f5b6e2e5fb494973ed8993cc67af3efc"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/R3RegressionTest.java",
+      "bytes": 12632,
+      "sha256": "8f64f1f9866ab732384be5789be514beac0433cb3f7bd1a3e7248b8a1d0ba7f4"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/R4RegressionTest.java",
+      "bytes": 12951,
+      "sha256": "ecf3fd648c46b8023dd63ed5245d9641fbce83fc5c14e92e734371bab24358ec"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/R5RegressionTest.java",
+      "bytes": 11491,
+      "sha256": "0db134f47ea2f8e01dad72b7c51cec1a0ed6defa42e4cd9c27a3ae0de6d6672a"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/R7RegressionTest.java",
+      "bytes": 10712,
+      "sha256": "8558c2346eb641221d387476346da2c31d13c23a36eee94864b5d1e1248246f4"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/R9RegressionTest.java",
+      "bytes": 4389,
+      "sha256": "cdd70d123b6379e90262be493ea462e556d1b9f05073b662735a4d692d8dfa0c"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/RemoteNavigationTest.java",
+      "bytes": 16941,
+      "sha256": "ac8fc587c250d05cc4cdb7e1b058538ec7d518eede7927804ba96aa12eb9c82c"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/SourceInfoTest.java",
+      "bytes": 1744,
+      "sha256": "5ddd481e5dfd5824a98e12592a763de29695bfbf0209b61e07f6c32fdca734d8"
+    },
+    {
+      "path": "car-ui/src/integrationTest/java/com/yunpan/appmanage/carui/WallpaperTest.java",
+      "bytes": 15292,
+      "sha256": "0cfd53ae9ca0a989bfa999fef8f627d007345a300dd5448386e25273efc527da"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/glass/dm-sans-OFL.txt",
+      "bytes": 4482,
+      "sha256": "9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/glass/gd_dm_sans.ttf",
+      "bytes": 240164,
+      "sha256": "8cd08d97e89c24d0aa92edd2f0f4c8ee6195eee9b7c9f154865a58b02f0c1c0d"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/glass/gd_manrope.ttf",
+      "bytes": 164700,
+      "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/glass/gd_space_grotesk.ttf",
+      "bytes": 136676,
+      "sha256": "acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/glass/manrope-OFL.txt",
+      "bytes": 4387,
+      "sha256": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/glass/space-grotesk-OFL.txt",
+      "bytes": 4495,
+      "sha256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/liquid/Apache-2.0.txt",
+      "bytes": 10940,
+      "sha256": "0b7759178f26b93b765e59bf33b653f31179e33840a26b919df51544c286934c"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/liquid/kyant-lens.agsl",
+      "bytes": 3391,
+      "sha256": "989bfbb60a202a83168350dc2a7c2241a496d76d8f29d004f0aff845a3a06f3d"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/liquid/NOTICE.txt",
+      "bytes": 213,
+      "sha256": "8ca3e969e70e75f92ba18d02bfb355001069e2fb4adbe297f7bcfa44c51aa649"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/liquid/YeMotion-MIT.txt",
+      "bytes": 1428,
+      "sha256": "d59ea4852a9efe45089002563280c37af77b0da2ccb882269beb6899f82ddb81"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/00.png",
+      "bytes": 82485,
+      "sha256": "5988670ccd50bfa3783e0af593eddfe9dcafa4054e756690bba5b98ee8eda3a2"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/01.png",
+      "bytes": 72209,
+      "sha256": "cc7a51d5fc77e54aa829a552a8a521825a8c3696a7ef75250c329ea8b7bc6f48"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/02.png",
+      "bytes": 76409,
+      "sha256": "b873c182e495f615276f540d18195795b71a45217cfaf58fdcec2b343fbba337"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/03.png",
+      "bytes": 82986,
+      "sha256": "7ec06c798b4fb9fe72daab60ffa11a3e5ebebe17a3dfbf849ce794de9d6a7827"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/04.png",
+      "bytes": 74964,
+      "sha256": "305b911cd50447528113dd3aa3e4f9c9242aa3b911539dd4045c246709d59678"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/05.png",
+      "bytes": 75026,
+      "sha256": "090299b89f25f4e26b959b70f4e17f02dc187761fba0f6f52ebdc348d85e6a98"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/06.png",
+      "bytes": 65712,
+      "sha256": "fcdf9f9f5d0e6ccfc4d2a7a5257d4417c2170d1e1f1ce5a638879cd6d0caa683"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/07.png",
+      "bytes": 72985,
+      "sha256": "ae2f17e19f15d3def9d86b9fc8a5da4219f67d23320ade9de3e39b2ed812cba0"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/10.png",
+      "bytes": 94709,
+      "sha256": "8690b344bb79f60f1e0f745c07ad9ef850e95839edbf6c3d594640cc2fec6f10"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/11.png",
+      "bytes": 77978,
+      "sha256": "c02e0051835d624fb2c8ee57427ca01d2008410f22deef901da96d519ed9819d"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/12.png",
+      "bytes": 75319,
+      "sha256": "6decd8d52519e98f8bc7c2c80361a4489c02557d18dfbc79eaf51fce68f2df50"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/13.png",
+      "bytes": 87274,
+      "sha256": "c09529608570c203c4164212def763c7fe1d9422b12dbe5b993228eb36c36b93"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/14.png",
+      "bytes": 87738,
+      "sha256": "20524368618bb1a4bc2468f0b02510711dd236cf5cf80d1e9afb4f202ab2b19c"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/15.png",
+      "bytes": 82120,
+      "sha256": "e424c98d690882c9cb52ecc9ebf0276ca73d5aee5d594549a7388d43f79fa333"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/16.png",
+      "bytes": 75090,
+      "sha256": "411a882630fa4408ff1666855e47cdd88c6cd1eb6d98b77dedfd602db4100367"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/17.png",
+      "bytes": 85828,
+      "sha256": "3a7c4c05142acf5d3fa538eb57fd63a0bdb766a7d3a9d371084ad7ab5627ad89"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/18.png",
+      "bytes": 83246,
+      "sha256": "40f5676ff6f4153d82e19f99237bdef97f3a44dc845af0b7f78e068d5d902217"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/19.png",
+      "bytes": 74550,
+      "sha256": "56dfbbbb604ce3d61f98bfcab9675b4f2051290895f4ed1131d3409b5f2ccd28"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/20.png",
+      "bytes": 75323,
+      "sha256": "025cf1d0e20af88acff88c78fdd5b0bd88330c11eeed800b9ed5538d9ebccb26"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/21.png",
+      "bytes": 111164,
+      "sha256": "00d15c72b368da0869d799030ea0ba8e73018cb091342946b4b01e145dc81b5c"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/30.png",
+      "bytes": 84158,
+      "sha256": "f985363a66b76c764daa339daf77dbbeff97e9a5cf8013c8c824cbbfb810fc02"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/31.png",
+      "bytes": 77707,
+      "sha256": "1688c6b13a3c5489461377f0ef9cb49106de60fe4e6ada4babc8cbada2d466ac"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/32.png",
+      "bytes": 80544,
+      "sha256": "3a2ca8fb348d071e9447bbc4fc3d50775e8eb385035d6608eb86c82009416d96"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/33.png",
+      "bytes": 86751,
+      "sha256": "20cfe1a9ef7fc504c11ebde1f07fe0f316791b5ae6683ac607008f580b385c5a"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/34.png",
+      "bytes": 98596,
+      "sha256": "fc80f03c793e9ce3e535fef8eea6c7c28f8967fa99d5397d7daae8f5ae14c1f9"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/35.png",
+      "bytes": 79933,
+      "sha256": "9ab74f3ccc601936c9ccc12343e4e9246401da4357cfc76414025e6a87d16227"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/36.png",
+      "bytes": 74797,
+      "sha256": "a50a5186c277bf503575c04d290f33ac22801fb77b5e5e0e79ce9d0a108b2eba"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/37.png",
+      "bytes": 78298,
+      "sha256": "de3b4d0494174b452387e76949426d95e1f489285085bf1184f7149bcdd10cf2"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/38.png",
+      "bytes": 86424,
+      "sha256": "2e10bd7ea386931dbe40e5719127665823fed7099bd9454890d0e0f930dd4634"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/39.png",
+      "bytes": 75055,
+      "sha256": "0972f430d14474dde1c6d2742b99eaac1297a64c2f540b105cef3b604de3fe9e"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/40.png",
+      "bytes": 72874,
+      "sha256": "27b5d0eb47d38834fcf308718e713455c053f10e67bdba55b24ddf0efb98dfd7"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/41.png",
+      "bytes": 71634,
+      "sha256": "f23b7a83beef4e642ac74888fdb8d79dff1cde280337d7ee41e3ebfed73261fe"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/LICENSE.txt",
+      "bytes": 1086,
+      "sha256": "628de66f2b2ea320fa234e8bdfe1818c9f1f9ae57f6dcdf7424d5b3f0405c9c4"
+    },
+    {
+      "path": "car-ui/src/main/assets/carui/pets/grok/SOURCE.txt",
+      "bytes": 222,
+      "sha256": "f87c80830a7c296c8a55f8223adcd08334ac0b013759df7e667626f1ff7c5fbd"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/AdbPairUi.java",
+      "bytes": 23279,
+      "sha256": "928b18a7989bb6ab6a3adab4b14c643772d865006ca1c9004fd8e6432472748e"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/Appearance.java",
+      "bytes": 6847,
+      "sha256": "0bc9c2170cb716c88b8ce4882de4e9deb76427d257757261fa2f1cee1832b001"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/Bridge.java",
+      "bytes": 8578,
+      "sha256": "9884aa1694fa57cfd62a78a2c43f3220131229f1117edd6bfc2c8e40ac7c1009"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/CarHome.java",
+      "bytes": 45940,
+      "sha256": "a5d09b5eef84bef8117cf6b5e9ebf0d4437301b1b5e6d25bc9572b11f08077eb"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/CarMotion.java",
+      "bytes": 2633,
+      "sha256": "3136a0f9321b8b15e64d0b16b5c961098a6823f74deda1ed485b9b1c476b3225"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/CarUi.java",
+      "bytes": 23418,
+      "sha256": "eb9ad778d3d572be5eb518c8e087b4ac5cf6002eec2d50e831d4d89fb69941ff"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/Favorites.java",
+      "bytes": 4230,
+      "sha256": "f8b5046f71c4489fad6c9ba0eca58343903a44e1975f7db440b3f4505060c9c9"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/FrostedDialogs.java",
+      "bytes": 10403,
+      "sha256": "44cc121b868322b83e51baa7344d888aaa7ba2b1af7f3e190ea87c3b5d42de16"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/GlassMaterial.java",
+      "bytes": 16981,
+      "sha256": "d5e285beb06471aa285d06a7f2a5392389aff314a4e3226dc6902979e6c8b4a9"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/Icons.java",
+      "bytes": 4975,
+      "sha256": "da5b5a55dd23b9e8365d5461b453084e2b553dc1ca7a05935668091f6caa9995"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/LegacyUi.java",
+      "bytes": 90602,
+      "sha256": "edb387d0551c7f5fc6d44665be2f287bccd71e6035b6636a42bd5cd8caf51204"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/LiquidGlassOptics.java",
+      "bytes": 9564,
+      "sha256": "dddd4c67559b694eb0a0bdafbda3144a951bed493529e060a7570b5882c8d35b"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/ParticleScene.java",
+      "bytes": 7056,
+      "sha256": "bdddf61248cdc3f066fd948f7942c13716e9d83c02a440d9db6b580c2c978bf4"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/PetIcons.java",
+      "bytes": 15749,
+      "sha256": "3fa0db0a041cee650ec1bf28cb2f8e1542225a1550d43b3ac2c0e4f13753bf6b"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/PreviewNavigation.java",
+      "bytes": 5706,
+      "sha256": "c29f6b56822ad927f7e867cd2c1900d869e75f4101c155a4b7a283588c300804"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/RemoteFocus.java",
+      "bytes": 2265,
+      "sha256": "7c42f1d61798deb4f1adbe2561d962193d47f37dea6feb639a2193d4137cf206"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/ShortcutPicker.java",
+      "bytes": 12962,
+      "sha256": "54b27259485fc8e034afe0dcf25c210518e70a642c8f6b5e42274d4abafbe183"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/SourceInfo.java",
+      "bytes": 3871,
+      "sha256": "9d1de8fc23d19c48ac50d8b1e5a2eabab5e549fd63bf6cefe0e4a121332b02fc"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/StarIcon.java",
+      "bytes": 8357,
+      "sha256": "98dbdb3dd539596fb2d226d8829a880c4230c4088a064b321ef08edf2522dc83"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/ThemePicker.java",
+      "bytes": 12217,
+      "sha256": "01eab140deb43b0740d37a75b34a49e25732c534e96a3514b7ea0689701eb781"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/WallpaperCropper.java",
+      "bytes": 12377,
+      "sha256": "ef47318fea6804172ad1db26c4246b2f8e5fffc7102208fee6c9cf0c58a820b4"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/WallpaperPicker.java",
+      "bytes": 11934,
+      "sha256": "f9088579973c16373664a96fb1b951c96a07816c43f3866a64d44135d04ead1d"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/Wallpapers.java",
+      "bytes": 10923,
+      "sha256": "8616d375bbd11c54d17a30eecc00513c4d6efd7fbeff83570da4fe1cc884b89e"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/WallpaperView.java",
+      "bytes": 13612,
+      "sha256": "e88431fcd4ed3f6d003456bae620a8d955a6460e8647f8438ffeb65a0c7282ca"
+    },
+    {
+      "path": "car-ui/src/main/java/com/yunpan/appmanage/carui/WrapLayout.java",
+      "bytes": 1740,
+      "sha256": "5da9ea3f841876148c50a7fcecc196f6e732c489975bf29597d59408663eddbe"
+    },
+    {
+      "path": "car-ui/test_repackage.py",
+      "bytes": 3464,
+      "sha256": "f344a587bc69bb2fcbe6a5bc59809bb6264fc24200c009cd445ddfec7ffa350a"
+    },
+    {
+      "path": "car-ui/THIRD_PARTY_PACKAGE_TOOLS.txt",
+      "bytes": 731,
+      "sha256": "c11aba0b4d6b00bde42ba2d15d6e4848684ad2bd9bf9ae5f2a1e9fec2311b3c7"
+    },
+    {
+      "path": "car-ui/tools/PackageDexRewriter.java",
+      "bytes": 8959,
+      "sha256": "5197f3f385d1988ff597243f2b57defb90c537bd650b107ba8bb5310e4ba7f5b"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 844,
+      "sha256": "1f9ffa746c9bcddc0ed0269a974d386207aac3a6349c4cbda1476816f4f565b5"
+    },
+    {
+      "path": "docs/RELEASE.md",
+      "bytes": 2987,
+      "sha256": "bd9124795469d87a4941b41fa0a003747deebf23aadfd56b4cb23a64a6dc145c"
+    },
+    {
+      "path": "docs/sponsor/alipay.jpg",
+      "bytes": 209235,
+      "sha256": "66ff1b74efcb5b00becc321ba4b13514f5e01170a793d82be7e3fde85a057f17"
+    },
+    {
+      "path": "docs/sponsor/wechat.png",
+      "bytes": 192710,
+      "sha256": "77896577a2f9ef03c85f59a9581a06b4c6da39e1d34c9cf4fc39a31e852fdb7d"
+    },
+    {
+      "path": "docs/SUPPORT.md",
+      "bytes": 631,
+      "sha256": "decf3e76ad8b00186a2e6eb0eb9c1327eaaa7821933f8e0eb024518b881a5405"
+    },
+    {
+      "path": "docs/THIRD_PARTY.md",
+      "bytes": 3728,
+      "sha256": "86ef0bdbbfbf7cba34e54cbff9e7f6c9e7169922fc31346fe29457a9438163bb"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1064,
+      "sha256": "097de9d508bec247f127c5e317b4c1a72f7896461f64a40e394aedaa88938322"
+    },
+    {
+      "path": "LICENSES/Apache-2.0.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "local-input/README.md",
+      "bytes": 216,
+      "sha256": "0862ff152720edc6dfe059f6bcd8765bca3c449ec5b94a51d8934143a1f9e197"
+    },
+    {
+      "path": "NOTICE",
+      "bytes": 1561,
+      "sha256": "f24a1e33df199580c6ce15861826abbce492cfede6d390a8e2d1aba2f5d129b1"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4150,
+      "sha256": "a8f6d4eb6288ccd9e3230f3327204661a6bbff4829559d491a12d89df9085028"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 398,
+      "sha256": "a0c2a5dd48ea51f39174cc81808381788456a6a2bde01ff1674b672564c4bb9d"
+    },
+    {
+      "path": "THIRD_PARTY.md",
+      "bytes": 1722,
+      "sha256": "c112f0b1f19350bffa14cd0c257dff8ed795c9a6818088ba3c786be9c91bbdd6"
+    }
+  ]
+}

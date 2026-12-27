@@ -1,0 +1,2 @@
+Liquid lens shader: Kyant, AndroidLiquidGlass, Apache-2.0, source revision e09a0cb02de6d566c9de0070fcd3329d759ea005.
+Android 11 mesh compatibility implementation adapts GD Desktop and YeMotion (simot0etf), MIT.

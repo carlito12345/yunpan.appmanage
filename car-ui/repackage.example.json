@@ -1,0 +1,11 @@
+{
+  "package": "com.example.appmanager.carui",
+  "input_apk": "",
+  "icon": "",
+  "key_file": "",
+  "certificate": "platform.x509.pem",
+  "output_dir": "dist/package-variants",
+  "java_home": "",
+  "android_sdk": "",
+  "python": ""
+}

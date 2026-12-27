@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.ttf binary
+
+# Preserve the upstream formatting and exact packaged bytes of licensed UI assets.
+car-ui/src/main/assets/carui/** -text whitespace=-trailing-space
