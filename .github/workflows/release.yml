@@ -1,0 +1,90 @@
+name: Verify and publish signed APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_id:
+        description: "Existing draft GitHub Release ID"
+        required: true
+        type: string
+      expected_sha256:
+        description: "SHA-256 of the NAS-built signed APK"
+        required: true
+        type: string
+      version_code:
+        description: "Expected Android versionCode"
+        required: true
+        type: string
+      version_name:
+        description: "Expected Android versionName"
+        required: true
+        type: string
+      prerelease:
+        description: "Mark as pre-release until device acceptance is complete"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: signed-apk-release-${{ inputs.release_id }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RELEASE_ID: ${{ inputs.release_id }}
+      EXPECTED_SHA: ${{ inputs.expected_sha256 }}
+      VERSION_CODE: ${{ inputs.version_code }}
+      VERSION_NAME: ${{ inputs.version_name }}
+      PRERELEASE: ${{ inputs.prerelease }}
+      EXPECTED_CERT: c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8
+    steps:
+      - name: Verify draft asset identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_ID" =~ ^[0-9]+$ ]]
+          [[ "$VERSION_CODE" =~ ^[0-9]+$ ]]
+          [[ "$VERSION_NAME" =~ ^[0-9]+([.][0-9]+)*$ ]]
+          [[ "$EXPECTED_SHA" =~ ^[a-fA-F0-9]{64}$ ]]
+          gh api "repos/$REPO/releases/$RELEASE_ID" > "$RUNNER_TEMP/release.json"
+          jq -e --arg tag "v${VERSION_NAME}-${VERSION_CODE}" '.draft == true and .tag_name == $tag and (.assets | length == 1) and (.assets[0].state == "uploaded") and (.assets[0].name | endswith(".apk"))' "$RUNNER_TEMP/release.json" >/dev/null
+          asset_id=$(jq -r '.assets[0].id' "$RUNNER_TEMP/release.json")
+          gh api -H 'Accept: application/octet-stream' "repos/$REPO/releases/assets/$asset_id" > "$RUNNER_TEMP/release.apk"
+          printf '%s  %s\n' "${EXPECTED_SHA,,}" "$RUNNER_TEMP/release.apk" | sha256sum -c -
+          unzip -tq "$RUNNER_TEMP/release.apk"
+      - name: Install Android verification tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager "build-tools;36.0.0"
+      - name: Verify Android identity, public signing certificate and alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          bt="$ANDROID_HOME/build-tools/36.0.0"
+          apk="$RUNNER_TEMP/release.apk"
+          "$bt/apksigner" verify --verbose --print-certs "$apk" | tee "$RUNNER_TEMP/apksigner.txt"
+          for scheme in 1 2 3; do
+            grep -F "Verified using v$scheme scheme" "$RUNNER_TEMP/apksigner.txt" | grep -F ': true'
+          done
+          mapfile -t certs < <(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' "$RUNNER_TEMP/apksigner.txt")
+          [[ "${#certs[@]}" == 1 && "${certs[0],,}" == "$EXPECTED_CERT" ]]
+          "$bt/zipalign" -c -P 16 4 "$apk"
+          "$bt/aapt2" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='com.yunpan.appmanage' versionCode='$VERSION_CODE' versionName='$VERSION_NAME'" "$RUNNER_TEMP/badging.txt"
+      - name: Publish the verified draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          current=$(gh api "repos/$REPO/releases/$RELEASE_ID")
+          jq -e --slurpfile previous "$RUNNER_TEMP/release.json" '.draft == true and .tag_name == $previous[0].tag_name and .assets == $previous[0].assets' <<< "$current" >/dev/null
+          gh api --method PATCH "repos/$REPO/releases/$RELEASE_ID" -F draft=false -F "prerelease=$PRERELEASE" --jq '.html_url'
+          gh api "repos/$REPO/releases/$RELEASE_ID" --jq '{draft, prerelease, tag_name, assets: [.assets[] | {name, size, browser_download_url, digest}]}'
